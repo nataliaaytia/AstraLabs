@@ -85,9 +85,7 @@ async function sincronizarAlertas({ diasVencimiento, articuloIds = null }) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query(
-      "SELECT pg_advisory_xact_lock(hashtext('sincronizar_alertas'))",
-    );
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('sincronizar_alertas'))");
     const p = [diasVencimiento, articuloIds];
     const pStock = [articuloIds];
 
@@ -139,7 +137,8 @@ async function sincronizarAlertas({ diasVencimiento, articuloIds = null }) {
                                    (SELECT MAX(m.fecha) FROM movimientos m
                                      WHERE m.articulo_id = a.id AND m.tipo = 'entrada'), '-infinity'))
         GROUP BY a.id, a.stock_minimo
-       HAVING COALESCE(SUM(l.cantidad_disponible), 0) <= a.stock_minimo`,
+       HAVING COALESCE(SUM(l.cantidad_disponible), 0) <= a.stock_minimo
+       RETURNING id`,
       pStock,
     );
 
@@ -147,6 +146,8 @@ async function sincronizarAlertas({ diasVencimiento, articuloIds = null }) {
     return {
       creadas: nuevasVenc.rowCount + nuevasStock.rowCount,
       resueltas: resVenc.rowCount + resStock.rowCount,
+      // HU-13: alertas de stock mínimo recién creadas (las que deben notificarse por correo)
+      nuevasStockMinimo: nuevasStock.rows.map((r) => r.id),
     };
   } catch (err) {
     await client.query("ROLLBACK");
@@ -154,6 +155,30 @@ async function sincronizarAlertas({ diasVencimiento, articuloIds = null }) {
   } finally {
     client.release();
   }
+}
+
+/** HU-13: datos para el correo de stock bajo (artículo, stock actual y mínimo). */
+async function obtenerDetalleAlertasStock(ids) {
+  const { rows } = await pool.query(
+    `SELECT al.id, a.nombre AS articulo, a.unidad_medida, a.stock_minimo,
+            COALESCE(SUM(l.cantidad_disponible), 0) AS stock_actual
+       FROM alertas al
+       JOIN articulos a ON a.id = al.articulo_id
+       LEFT JOIN lotes l ON l.articulo_id = a.id
+      WHERE al.id = ANY($1::int[]) AND al.tipo = 'stock_minimo'
+      GROUP BY al.id, a.id
+      ORDER BY a.nombre`,
+    [ids],
+  );
+  return rows;
+}
+
+/** HU-13: ids de las alertas de stock mínimo que siguen pendientes (para reenviar el correo). */
+async function listarIdsAlertasStockPendientes() {
+  const { rows } = await pool.query(
+    `SELECT id FROM alertas WHERE tipo = 'stock_minimo' AND estado = 'pendiente' ORDER BY id`,
+  );
+  return rows.map((r) => r.id);
 }
 
 function condicionesPanel({ tipo, q }) {
@@ -224,9 +249,7 @@ async function atenderAlerta(id, usuarioId) {
 }
 
 async function existeAlerta(id) {
-  const { rows } = await pool.query(`SELECT 1 FROM alertas WHERE id = $1`, [
-    id,
-  ]);
+  const { rows } = await pool.query(`SELECT 1 FROM alertas WHERE id = $1`, [id]);
   return rows.length > 0;
 }
 
@@ -236,6 +259,8 @@ module.exports = {
   listarLotesPorVencer,
   listarArticulosEnMinimo,
   sincronizarAlertas,
+  obtenerDetalleAlertasStock,
+  listarIdsAlertasStockPendientes,
   listarAlertas,
   contarAlertas,
   atenderAlerta,

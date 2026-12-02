@@ -1,4 +1,5 @@
 const alertaRepository = require("../repositories/alertaRepository");
+const notificacionService = require("./notificacionService");
 
 /**
  * Servicio de Alertas (RF-10): lotes próximos a vencer, con el umbral de días
@@ -47,9 +48,7 @@ async function configurarUmbralVencimiento(dias) {
  */
 async function obtenerAlertasVencimiento({ dias } = {}) {
   const hayDias = dias !== undefined && dias !== null && dias !== "";
-  const umbral = hayDias
-    ? validarDias(dias)
-    : (await obtenerUmbralVencimiento()).dias;
+  const umbral = hayDias ? validarDias(dias) : (await obtenerUmbralVencimiento()).dias;
 
   const filas = await alertaRepository.listarLotesPorVencer(umbral);
   const lotes = filas.map((f) => {
@@ -145,10 +144,20 @@ const LIMITE_MAXIMO = 500;
 
 async function sincronizarAlertas({ articuloIds } = {}) {
   const { dias } = await obtenerUmbralVencimiento();
-  return alertaRepository.sincronizarAlertas({
+  const resultado = await alertaRepository.sincronizarAlertas({
     diasVencimiento: dias,
     articuloIds: articuloIds && articuloIds.length ? articuloIds : null,
   });
+
+  // HU-13: una alerta de stock mínimo nueva dispara el correo a la Administradora.
+  // No espera ni rompe la operación si el envío falla.
+  const { nuevasStockMinimo = [], ...publico } = resultado;
+  if (nuevasStockMinimo.length) {
+    notificacionService.notificarStockBajo(nuevasStockMinimo).catch((err) => {
+      console.error("No se pudo enviar el correo de stock bajo:", err.message);
+    });
+  }
+  return publico;
 }
 
 function plural(n, palabra) {
@@ -176,13 +185,7 @@ function mensajeAlerta(f) {
  * refleje la situación actual del inventario.
  * Filtros: estado, tipo, q (nombre del artículo), limite (100 por defecto, máx. 500).
  */
-async function listarAlertas({
-  estado,
-  tipo,
-  q,
-  limite,
-  sincronizar = true,
-} = {}) {
+async function listarAlertas({ estado, tipo, q, limite, sincronizar = true } = {}) {
   if (estado && !ESTADOS.includes(estado)) {
     throw new Error(`estado debe ser uno de: ${ESTADOS.join(", ")}`);
   }
@@ -192,11 +195,7 @@ async function listarAlertas({
   let limiteNumero = LIMITE_POR_DEFECTO;
   if (limite !== undefined && limite !== null && limite !== "") {
     limiteNumero = Number(limite);
-    if (
-      !Number.isInteger(limiteNumero) ||
-      limiteNumero < 1 ||
-      limiteNumero > LIMITE_MAXIMO
-    ) {
+    if (!Number.isInteger(limiteNumero) || limiteNumero < 1 || limiteNumero > LIMITE_MAXIMO) {
       throw new Error(`limite debe ser un entero entre 1 y ${LIMITE_MAXIMO}`);
     }
   }
@@ -205,11 +204,7 @@ async function listarAlertas({
 
   const filtros = { tipo: tipo || undefined, q: q || undefined };
   const [filas, conteo] = await Promise.all([
-    alertaRepository.listarAlertas({
-      ...filtros,
-      estado: estado || undefined,
-      limite: limiteNumero,
-    }),
+    alertaRepository.listarAlertas({ ...filtros, estado: estado || undefined, limite: limiteNumero }),
     alertaRepository.contarAlertas(filtros),
   ]);
 
@@ -236,8 +231,7 @@ async function listarAlertas({
       lote_id: f.lote_id,
       numero_lote: f.numero_lote,
       fecha_vencimiento: f.fecha_vencimiento,
-      dias_restantes:
-        f.dias_restantes === null ? null : Number(f.dias_restantes),
+      dias_restantes: f.dias_restantes === null ? null : Number(f.dias_restantes),
     })),
   };
 }

@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const notificacionesRouter = require("./routes/notificaciones");
 const authRouter = require("./routes/auth");
 const usuariosRouter = require("./routes/usuarios");
 const salidasRouter = require("./routes/salidas");
@@ -20,10 +21,12 @@ const exportacionesRouter = require("./routes/exportaciones");
 //Seguridad
 const { autenticar, requiereRol } = require("./middleware/authMiddleware");
 const { registrarFiltros } = require("./middleware/logFiltros");
+const { sincronizarTrasEscritura } = require("./middleware/sincronizarAlertas");
 
 const app = express();
 app.use(cors()); // en producción: restringir a los orígenes reales del frontend
 app.use(express.json());
+app.use("/api", sincronizarTrasEscritura);
 app.use(registrarFiltros);
 
 app.get("/health", (req, res) => {
@@ -49,6 +52,7 @@ app.use("/api/menus", autenticar, menusRouter);
 app.use("/api/planes-comida", autenticar, planesComidaRouter);
 app.use("/api/lotes", autenticar, lotesRouter);
 app.use("/api/alertas", autenticar, alertasRouter);
+app.use("/api/notificaciones", autenticar, notificacionesRouter);
 app.use("/api/movimientos", autenticar, movimientosRouter);
 app.use("/api", autenticar, catalogoRouter);
 
