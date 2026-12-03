@@ -20,6 +20,7 @@ const exportacionesRouter = require("./routes/exportaciones");
 const reportesDonacionesRouter = require("./routes/reportesDonaciones");
 const donanteEntradasRouter = require("./routes/donanteEntradas");
 const reportesRotacionRouter = require("./routes/reportesRotacion");
+const bitacoraRouter = require("./routes/bitacora");
 
 //Seguridad
 const { autenticar, requiereRol } = require("./middleware/authMiddleware");
@@ -61,6 +62,7 @@ app.use("/api", autenticar, catalogoRouter);
 app.use("/api/reportes/donaciones", autenticar, reportesDonacionesRouter);
 app.use("/api/donantes", autenticar, donanteEntradasRouter);
 app.use("/api/reportes/rotacion", autenticar, reportesRotacionRouter);
+app.use("/api/bitacora", autenticar, bitacoraRouter);
 
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
