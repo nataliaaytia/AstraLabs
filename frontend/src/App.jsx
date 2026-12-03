@@ -27,6 +27,7 @@ import InsumosFaltantes from "./pages/InsumosFaltantes/InsumosFaltantes";
 import Reportes from "./pages/Reportes/Reportes";
 import PicosDonaciones from "./pages/PicosDonaciones/PicosDonaciones";
 import EntradasDonante from "./pages/EntradasDonante/EntradasDonante";
+import RotacionMermas from "./pages/RotacionMermas/RotacionMermas";
 
 import { authApi } from "./services/authApi";
 
@@ -102,6 +103,7 @@ function App() {
             reportes: esAdmin,
             picosDonaciones: esAdmin,
             entradasDonante: esAdmin || esRecepcion,
+            rotacionMermas: esAdmin,
         };
 
         if (!permisos[pagina]) {
@@ -276,6 +278,13 @@ function App() {
             case "picosDonaciones":
                 return esAdmin ? (
                     <PicosDonaciones navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "rotacionMermas":
+                return esAdmin ? (
+                    <RotacionMermas navegar={navegar} />
                 ) : (
                     <Home navegar={navegar} />
                 );
