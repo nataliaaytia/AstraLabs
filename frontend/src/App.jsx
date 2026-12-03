@@ -25,6 +25,7 @@ import StockMinimo from "./pages/StockMinimo/StockMinimo";
 import Alertas from "./pages/Alertas/Alertas";
 import InsumosFaltantes from "./pages/InsumosFaltantes/InsumosFaltantes";
 import Reportes from "./pages/Reportes/Reportes";
+import PicosDonaciones from "./pages/PicosDonaciones/PicosDonaciones";
 
 import { authApi } from "./services/authApi";
 
@@ -98,6 +99,7 @@ function App() {
             stockMinimo: esAdmin,
             alertas: esAdmin,
             reportes: esAdmin,
+            picosDonaciones: esAdmin,
         };
 
         if (!permisos[pagina]) {
@@ -265,6 +267,13 @@ function App() {
             case "reportes":
                 return esAdmin ? (
                     <Reportes navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "picosDonaciones":
+                return esAdmin ? (
+                    <PicosDonaciones navegar={navegar} />
                 ) : (
                     <Home navegar={navegar} />
                 );

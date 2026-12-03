@@ -331,6 +331,17 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Consulta y exporta la información del almacén</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("picosDonaciones")}
+                    >
+                        <span className="almacen-acceso-icono">▥</span>
+                        <strong>Picos de donaciones</strong>
+                        <small>Descubre en qué meses llegan más donaciones</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">
