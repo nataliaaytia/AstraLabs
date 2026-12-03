@@ -28,13 +28,13 @@ function pedir(ruta, rol) {
 }
 
 async function limpiar() {
-  const arts = `SELECT id FROM articulos WHERE nombre LIKE 'ZZF-%'`;
+  const arts = `SELECT id FROM articulos WHERE nombre LIKE 'ZZH-%'`;
   await q(`DELETE FROM movimiento_lotes WHERE lote_id IN (SELECT id FROM lotes WHERE articulo_id IN (${arts}))`);
   await q(`DELETE FROM movimientos WHERE articulo_id IN (${arts})`);
   await q(`DELETE FROM lotes WHERE articulo_id IN (${arts})`);
-  await q(`DELETE FROM articulos WHERE nombre LIKE 'ZZF-%'`);
-  await q(`DELETE FROM donantes WHERE nombre LIKE 'ZZF %'`);
-  await q(`DELETE FROM usuarios WHERE email LIKE 'zzf-%@test.local'`);
+  await q(`DELETE FROM articulos WHERE nombre LIKE 'ZZH-%'`);
+  await q(`DELETE FROM donantes WHERE nombre LIKE 'ZZH %'`);
+  await q(`DELETE FROM usuarios WHERE email LIKE 'zzh-%@test.local'`);
 }
 
 describe("HU-15 — entradas por donante y periodo (integración, Neon)", () => {
@@ -48,16 +48,16 @@ describe("HU-15 — entradas por donante y periodo (integración, Neon)", () => 
     const rol = (await q("SELECT id FROM roles WHERE nombre = 'Administradora'"))[0].id;
     ids.u = (
       await q(`INSERT INTO usuarios (nombre, email, password_hash, rol_id) VALUES ($1,$2,'x',$3) RETURNING id`,
-        [`ZZF Admin ${SUF}`, `zzf-1-${SUF}@test.local`, rol])
+        [`ZZH Admin ${SUF}`, `zzh-1-${SUF}@test.local`, rol])
     )[0].id;
     const cat = (await q("SELECT id FROM categorias WHERE nombre <> 'Medicinas' ORDER BY id LIMIT 1"))[0].id;
     const articulo = async (n, unidad) =>
       (await q(`INSERT INTO articulos (nombre, categoria_id, unidad_medida, es_perecedero, stock_minimo)
-                VALUES ($1,$2,$3,FALSE,0) RETURNING id`, [`ZZF-${n}-${SUF}`, cat, unidad]))[0].id;
+                VALUES ($1,$2,$3,FALSE,0) RETURNING id`, [`ZZH-${n}-${SUF}`, cat, unidad]))[0].id;
     ids.arroz = await articulo("arroz", "kg");
     ids.aceite = await articulo("aceite", "litro");
     const donante = async (n) =>
-      (await q(`INSERT INTO donantes (nombre, tipo) VALUES ($1,'empresa') RETURNING id`, [`ZZF ${n} ${SUF}`]))[0].id;
+      (await q(`INSERT INTO donantes (nombre, tipo) VALUES ($1,'empresa') RETURNING id`, [`ZZH ${n} ${SUF}`]))[0].id;
     ids.d1 = await donante("Uno");
     ids.d2 = await donante("Dos");
     ids.vacio = await donante("Sin donaciones");
@@ -88,7 +88,7 @@ describe("HU-15 — entradas por donante y periodo (integración, Neon)", () => 
   test("lista solo las entradas del donante dentro del periodo, la más reciente primero", async () => {
     const r = await pedir(ruta(ids.d1), "Administradora");
     expect(r.status).toBe(200);
-    expect(r.body.donante.nombre).toBe(`ZZF Uno ${SUF}`);
+    expect(r.body.donante.nombre).toBe(`ZZH Uno ${SUF}`);
     expect(r.body.entradas.map((e) => e.fecha)).toEqual(["2025-04-25", "2025-04-20", "2025-02-10"]);
     expect(r.body.entradas.map((e) => e.cantidad)).toEqual([3, 5.5, 10]);
     expect(r.body).toMatchObject({ total_entradas: 3, total_articulos: 2, mostrando: 3, truncado: false });
@@ -98,7 +98,7 @@ describe("HU-15 — entradas por donante y periodo (integración, Neon)", () => 
 
   test("resumen por artículo con total en su unidad", async () => {
     const r = await pedir(ruta(ids.d1), "Administradora");
-    const corto = (x) => x.articulo.replace("ZZF-", "").replace(`-${SUF}`, "");
+    const corto = (x) => x.articulo.replace("ZZH-", "").replace(`-${SUF}`, "");
     expect(r.body.resumen_por_articulo.map((x) => [corto(x), x.unidad_medida, x.entradas, x.cantidad_total])).toEqual([
       ["aceite", "litro", 1, 3],
       ["arroz", "kg", 2, 15.5],
