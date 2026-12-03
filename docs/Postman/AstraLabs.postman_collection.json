@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AstraLabs — API Inventario (Casa Amandita del Adulto Mayor)",
-    "description": "Colección para probar el backend de Inventario. Haz login (carpeta Auth) con el rol deseado: el token se guarda en {{token}} y se envía solo en cada request. Incluye catálogo, entradas (con lote y vencimiento), lotes, donantes, menús, planes de comida (con faltantes), alertas (vencimiento, stock mínimo y panel), reportes y exportaciones a Excel/PDF.",
+    "description": "Colección para probar el backend de Inventario. Haz login (carpeta Auth) con el rol deseado: el token se guarda en {{token}} y se envía solo en cada request. Incluye catálogo, entradas (con lote y vencimiento), lotes, donantes (y sus entradas por periodo), menús, planes de comida (con faltantes), alertas (vencimiento, stock mínimo y panel), notificaciones por correo, reportes (necesidades críticas, donaciones por mes, rotación y mermas), kardex, bitácora y exportaciones a Excel/PDF.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -68,8 +68,12 @@
         "method": "GET",
         "url": {
           "raw": "{{base_url}}/health",
-          "host": ["{{base_url}}"],
-          "path": ["health"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
         },
         "auth": {
           "type": "noauth"
@@ -85,8 +89,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "header": [
               {
@@ -128,8 +138,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "header": [
               {
@@ -171,8 +187,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "header": [
               {
@@ -214,8 +236,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "header": [
               {
@@ -249,8 +277,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/usuarios",
-              "host": ["{{base_url}}"],
-              "path": ["api", "usuarios"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
             }
           }
         },
@@ -260,8 +293,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/usuarios?q=demo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "usuarios"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -277,8 +315,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/usuarios?rol=Recepcion",
-              "host": ["{{base_url}}"],
-              "path": ["api", "usuarios"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ],
               "query": [
                 {
                   "key": "rol",
@@ -294,8 +337,15 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/usuarios/{{usuario_id}}/rol",
-              "host": ["{{base_url}}"],
-              "path": ["api", "usuarios", "{{usuario_id}}", "rol"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuario_id}}",
+                "rol"
+              ]
             },
             "header": [
               {
@@ -325,8 +375,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/categorias",
-              "host": ["{{base_url}}"],
-              "path": ["api", "categorias"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categorias"
+              ]
             }
           }
         },
@@ -336,8 +391,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ]
             }
           }
         },
@@ -347,8 +407,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos?categoria_id={{categoria_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ],
               "query": [
                 {
                   "key": "categoria_id",
@@ -364,8 +429,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos?q=arroz",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -381,8 +451,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos?bajo_minimo=true",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ],
               "query": [
                 {
                   "key": "bajo_minimo",
@@ -398,8 +473,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos?categoria_id={{categoria_id}}&q=a&bajo_minimo=true",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ],
               "query": [
                 {
                   "key": "categoria_id",
@@ -423,8 +503,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/articulos",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos"
+              ]
             },
             "header": [
               {
@@ -450,8 +535,14 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/articulos/{{articulo_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "{{articulo_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}"
+              ]
             },
             "header": [
               {
@@ -477,8 +568,14 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/articulos/{{articulo_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "{{articulo_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}"
+              ]
             },
             "header": [
               {
@@ -503,8 +600,14 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/articulos/{{articulo_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "{{articulo_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}"
+              ]
             },
             "header": [
               {
@@ -529,8 +632,14 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/articulos/{{articulo_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "{{articulo_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}"
+              ]
             },
             "header": [
               {
@@ -555,8 +664,15 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos/{{articulo_id}}/stock",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "{{articulo_id}}", "stock"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}",
+                "stock"
+              ]
             }
           }
         }
@@ -571,8 +687,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -597,8 +718,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -623,8 +749,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -650,8 +781,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -677,8 +813,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -704,8 +845,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "header": [
               {
@@ -730,8 +876,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas/multiple",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas", "multiple"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas",
+                "multiple"
+              ]
             },
             "header": [
               {
@@ -757,8 +909,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/entradas/multiple",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas", "multiple"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas",
+                "multiple"
+              ]
             },
             "header": [
               {
@@ -783,8 +941,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/entradas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ]
             },
             "description": "Más reciente primero. Roles: Administradora y Recepción."
           }
@@ -795,8 +958,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/entradas?limite=6",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ],
               "query": [
                 {
                   "key": "limite",
@@ -812,8 +980,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/entradas?desde=2026-11-01&hasta=2026-11-30",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ],
               "query": [
                 {
                   "key": "desde",
@@ -833,8 +1006,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/entradas?q=arroz",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -850,8 +1028,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/entradas?donante_id={{donante_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "entradas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "entradas"
+              ],
               "query": [
                 {
                   "key": "donante_id",
@@ -873,8 +1056,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ]
             }
           }
         },
@@ -884,8 +1072,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?articuloId={{articulo_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "articuloId",
@@ -901,8 +1094,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?estado=vencido",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -918,8 +1116,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?estado=por_vencer",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -935,8 +1138,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?estado=vigente",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -952,8 +1160,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?estado=sin_asignar",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -969,8 +1182,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/lotes?q=L-2026",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -986,8 +1204,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/lotes/asignar",
-              "host": ["{{base_url}}"],
-              "path": ["api", "lotes", "asignar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "lotes",
+                "asignar"
+              ]
             },
             "header": [
               {
@@ -1017,8 +1241,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/donantes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "donantes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donantes"
+              ]
             }
           }
         },
@@ -1028,8 +1257,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/donantes?q=banco",
-              "host": ["{{base_url}}"],
-              "path": ["api", "donantes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donantes"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -1045,8 +1279,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/donantes?tipo=empresa",
-              "host": ["{{base_url}}"],
-              "path": ["api", "donantes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donantes"
+              ],
               "query": [
                 {
                   "key": "tipo",
@@ -1062,8 +1301,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/donantes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "donantes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donantes"
+              ]
             },
             "header": [
               {
@@ -1081,6 +1325,40 @@
               }
             }
           }
+        },
+        {
+          "name": "Entradas de un donante por periodo (HU-15)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/donantes/{{donante_id}}/entradas?desde=2026-01-01&hasta=2026-12-31&limite=200",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "donantes",
+                "{{donante_id}}",
+                "entradas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "limite",
+                  "value": "200",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solo Administradora. Entradas del donante en el periodo con total, resumen por artículo (cantidad en su unidad) y listado. Sin fechas: todo el historial. 404 si el donante no existe."
+          }
         }
       ]
     },
@@ -1093,8 +1371,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/salidas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "salidas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "salidas"
+              ]
             },
             "header": [
               {
@@ -1119,8 +1402,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/mermas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "mermas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mermas"
+              ]
             },
             "header": [
               {
@@ -1145,8 +1433,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/excedentes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "excedentes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excedentes"
+              ]
             },
             "header": [
               {
@@ -1171,8 +1464,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/excedentes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "excedentes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excedentes"
+              ]
             }
           }
         },
@@ -1182,8 +1480,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/excedentes?desde=2026-11-01&hasta=2026-11-30",
-              "host": ["{{base_url}}"],
-              "path": ["api", "excedentes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excedentes"
+              ],
               "query": [
                 {
                   "key": "desde",
@@ -1203,8 +1506,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/excedentes?q=leche",
-              "host": ["{{base_url}}"],
-              "path": ["api", "excedentes"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "excedentes"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -1212,6 +1520,57 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Kardex de un artículo (HU-08)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/articulos/{{articulo_id}}/kardex?desde=2026-11-01&hasta=2026-12-31&tipo=merma&orden=asc&limite=100&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "{{articulo_id}}",
+                "kardex"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-11-01",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "tipo",
+                  "value": "merma",
+                  "disabled": true
+                },
+                {
+                  "key": "orden",
+                  "value": "asc",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "100",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solo Administradora. Entradas, salidas, mermas y excedentes ordenados por fecha con saldo acumulado, usuario y lotes. Incluye saldo inicial/final, totales y cuadra_con_stock. tipo: entrada | salida | merma | excedente."
           }
         }
       ],
@@ -1226,8 +1585,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/menus",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ]
             }
           }
         },
@@ -1237,8 +1601,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/menus?q=sopa",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -1254,8 +1623,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/menus/{{menu_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus", "{{menu_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "{{menu_id}}"
+              ]
             }
           }
         },
@@ -1265,8 +1640,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/menus",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ]
             },
             "header": [
               {
@@ -1296,8 +1676,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ]
             }
           }
         },
@@ -1307,8 +1692,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida?fecha=2026-11-25",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ],
               "query": [
                 {
                   "key": "fecha",
@@ -1324,8 +1714,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida?desde=2026-11-01&hasta=2026-11-30",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ],
               "query": [
                 {
                   "key": "desde",
@@ -1345,8 +1740,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida?tipo_comida=almuerzo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ],
               "query": [
                 {
                   "key": "tipo_comida",
@@ -1362,8 +1762,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida?estado=confirmado",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -1379,8 +1784,13 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/planes-comida",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida"
+              ]
             },
             "header": [
               {
@@ -1405,8 +1815,15 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/planes-comida/{{plan_id}}/confirmar",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida", "{{plan_id}}", "confirmar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida",
+                "{{plan_id}}",
+                "confirmar"
+              ]
             }
           }
         },
@@ -1416,8 +1833,15 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida/{{plan_id}}/faltantes",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida", "{{plan_id}}", "faltantes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida",
+                "{{plan_id}}",
+                "faltantes"
+              ]
             },
             "description": "Compara los insumos del menú (cantidad por porción x comensales) contra el stock. Cada insumo trae requerida, disponible, faltante y estado (suficiente / insuficiente / sin_stock); los faltantes salen primero. puede_prepararse indica si ya se puede cocinar. Solo planes en estado planificado (confirmado o cancelado: 400)."
           }
@@ -1433,8 +1857,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos/exportar?formato=xlsx",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1450,8 +1880,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos/exportar?formato=pdf&bajo_minimo=true",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1471,8 +1907,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos/exportar?formato=xlsx&q=arroz&categoria_id={{categoria_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1496,8 +1938,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/menus/exportar?formato=xlsx",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1513,8 +1961,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/menus/exportar?formato=pdf&q=sopa",
-              "host": ["{{base_url}}"],
-              "path": ["api", "menus", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1534,8 +1988,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida/exportar?formato=pdf&mes=2026-11",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1555,8 +2015,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida/exportar?formato=xlsx&desde=2026-11-01&hasta=2026-11-30&estado=confirmado",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1584,8 +2050,15 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/reportes/necesidades-criticas/exportar?formato=xlsx",
-              "host": ["{{base_url}}"],
-              "path": ["api", "reportes", "necesidades-criticas", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "necesidades-criticas",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1601,8 +2074,15 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/reportes/necesidades-criticas/exportar?formato=pdf&limite=10",
-              "host": ["{{base_url}}"],
-              "path": ["api", "reportes", "necesidades-criticas", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "necesidades-criticas",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1622,8 +2102,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/articulos/exportar",
-              "host": ["{{base_url}}"],
-              "path": ["api", "articulos", "exportar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "articulos",
+                "exportar"
+              ]
             }
           }
         },
@@ -1633,8 +2119,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/planes-comida/exportar?formato=xlsx&mes=2026-11&desde=2026-11-05",
-              "host": ["{{base_url}}"],
-              "path": ["api", "planes-comida", "exportar"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "planes-comida",
+                "exportar"
+              ],
               "query": [
                 {
                   "key": "formato",
@@ -1664,8 +2156,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/reportes/necesidades-criticas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "reportes", "necesidades-criticas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "necesidades-criticas"
+              ]
             }
           }
         },
@@ -1675,8 +2173,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/reportes/necesidades-criticas?limite=5",
-              "host": ["{{base_url}}"],
-              "path": ["api", "reportes", "necesidades-criticas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "necesidades-criticas"
+              ],
               "query": [
                 {
                   "key": "limite",
@@ -1684,6 +2188,88 @@
                 }
               ]
             }
+          }
+        },
+        {
+          "name": "Donaciones por mes (HU-22)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reportes/donaciones/por-mes?desde=2026-01-01&hasta=2026-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "donaciones",
+                "por-mes"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "articuloId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "donanteId",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solo Administradora. Donaciones recibidas por mes dentro de un rango (fecha de recepción), para el gráfico de picos. Devuelve todos los meses del rango con ceros, total_entradas y el mes pico. Sin rango: últimos 12 meses. Máximo 60 meses. Filtros opcionales: articuloId (informa además la cantidad en la unidad del artículo) y donanteId."
+          }
+        },
+        {
+          "name": "Rotación de inventario y mermas (HU-23)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reportes/rotacion?desde=2026-11-01&hasta=2026-11-30&categoriaId={{categoria_id}}&q=&orden=rotacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "rotacion"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-11-30"
+                },
+                {
+                  "key": "categoriaId",
+                  "value": "{{categoria_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "orden",
+                  "value": "rotacion",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solo Administradora. Por artículo: stock inicial, entradas, salidas, mermas, excedentes, stock final, rotación (salidas ÷ stock promedio) y % de merma. Sin periodo: últimos 30 días (máx. 366). orden: rotacion | mermas | nombre."
           }
         }
       ]
@@ -1698,8 +2284,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ]
             },
             "description": "Lista las alertas con estado pendiente o atendida (pendientes primero) y totales. Sincroniza antes de leer. Filtros: estado, tipo, q, limite (máx. 500), sincronizar=false para solo leer."
           }
@@ -1710,8 +2301,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?estado=pendiente",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -1727,8 +2323,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?estado=atendida",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "estado",
@@ -1744,8 +2345,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?tipo=vencimiento",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "tipo",
@@ -1761,8 +2367,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?tipo=stock_minimo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "tipo",
@@ -1778,8 +2389,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?q=arroz",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -1795,8 +2411,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas?sincronizar=false",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas"
+              ],
               "query": [
                 {
                   "key": "sincronizar",
@@ -1812,8 +2433,15 @@
             "method": "PATCH",
             "url": {
               "raw": "{{base_url}}/api/alertas/{{alerta_id}}/atender",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "{{alerta_id}}", "atender"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "{{alerta_id}}",
+                "atender"
+              ]
             },
             "description": "Registra quién y cuándo. 404 si no existe, 409 si ya estaba atendida. Usa el id de una alerta pendiente del panel."
           }
@@ -1824,8 +2452,14 @@
             "method": "POST",
             "url": {
               "raw": "{{base_url}}/api/alertas/sincronizar",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "sincronizar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "sincronizar"
+              ]
             },
             "description": "Devuelve { creadas, resueltas }."
           }
@@ -1836,8 +2470,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas/resumen",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "resumen"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "resumen"
+              ]
             },
             "description": "Totales de vencimiento y stock mínimo en una sola llamada."
           }
@@ -1848,8 +2488,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas/vencimiento",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "vencimiento"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "vencimiento"
+              ]
             },
             "description": "Lotes con stock vencidos o que vencen dentro del umbral configurado. estado: vencido / por_vencer; dias_restantes negativo = ya venció."
           }
@@ -1860,8 +2506,14 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas/vencimiento?dias=30",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "vencimiento"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "vencimiento"
+              ],
               "query": [
                 {
                   "key": "dias",
@@ -1878,8 +2530,15 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas/vencimiento/umbral",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "vencimiento", "umbral"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "vencimiento",
+                "umbral"
+              ]
             }
           }
         },
@@ -1889,8 +2548,15 @@
             "method": "PUT",
             "url": {
               "raw": "{{base_url}}/api/alertas/vencimiento/umbral",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "vencimiento", "umbral"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "vencimiento",
+                "umbral"
+              ]
             },
             "header": [
               {
@@ -1916,8 +2582,15 @@
             "method": "PUT",
             "url": {
               "raw": "{{base_url}}/api/alertas/vencimiento/umbral",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "vencimiento", "umbral"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "vencimiento",
+                "umbral"
+              ]
             },
             "header": [
               {
@@ -1942,10 +2615,137 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/alertas/stock-minimo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "alertas", "stock-minimo"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "alertas",
+                "stock-minimo"
+              ]
             },
             "description": "Artículos con stock <= mínimo (mínimo > 0). estado: agotado / bajo_minimo / en_minimo; trae faltante y porcentaje_cubierto."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones (HU-13)",
+      "item": [
+        {
+          "name": "Estado de las notificaciones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/notificaciones/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "estado"
+              ]
+            },
+            "description": "Solo Administradora. Indica si el envío de correos está configurado (BREVO_API_KEY, MAIL_REMITENTE, MAIL_ADMIN) y muestra los destinatarios enmascarados."
+          }
+        },
+        {
+          "name": "Enviar correo de prueba",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/notificaciones/prueba",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "prueba"
+              ]
+            },
+            "description": "Solo Administradora. Envía un correo de prueba a MAIL_ADMIN. 400 si no está configurado, 502 si Brevo rechaza el envío."
+          }
+        },
+        {
+          "name": "Reenviar aviso de stock bajo pendiente",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/notificaciones/reenviar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "reenviar"
+              ]
+            },
+            "description": "Solo Administradora. Reintento manual: reenvía en un solo correo todas las alertas de stock mínimo pendientes."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bitácora (HU-27)",
+      "item": [
+        {
+          "name": "Bitácora de movimientos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/bitacora?desde=2026-12-01&hasta=2026-12-31&usuarioId={{usuario_id}}&tipo=salida&articuloId={{articulo_id}}&q=&limite=50&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bitacora"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuario_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "tipo",
+                  "value": "salida",
+                  "disabled": true
+                },
+                {
+                  "key": "articuloId",
+                  "value": "{{articulo_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "50",
+                  "disabled": true
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solo Administradora. Quién hizo cada movimiento de inventario, cuándo y qué acción realizó, del más reciente al más antiguo. Filtros por fecha, usuario, tipo, artículo y texto; paginación con limite/offset y total."
           }
         }
       ]
