@@ -342,6 +342,17 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Descubre en qué meses llegan más donaciones</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("entradasDonante")}
+                    >
+                        <span className="almacen-acceso-icono">♡</span>
+                        <strong>Entradas por donante</strong>
+                        <small>Qué donó cada donante en el periodo que elijas</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">

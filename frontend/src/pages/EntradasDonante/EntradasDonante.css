@@ -1,0 +1,242 @@
+.entradas-donante-filtros {
+    margin-bottom: 25px;
+}
+
+.entradas-donante-periodos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.entradas-donante-periodos button {
+    padding: 9px 15px;
+    border: 1px solid var(--crema);
+    border-radius: 100px;
+    background: white;
+    color: var(--texto-suave);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.entradas-donante-periodos button.activo {
+    border-color: var(--verde-oscuro);
+    background: var(--verde-oscuro);
+    color: white;
+}
+
+.entradas-donante-campos {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.entradas-donante-limpiar {
+    min-height: 47px;
+    padding: 0 18px;
+    border: 1px solid var(--crema);
+    border-radius: 11px;
+    background: white;
+    color: var(--texto);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.entradas-donante-limpiar:hover {
+    background: var(--crema);
+}
+
+.entradas-donante-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.entradas-donante-resumen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border: 1px solid var(--crema);
+    border-radius: 20px;
+    background: white;
+}
+
+.entradas-donante-resumen-card.destacado {
+    background: #F7E7DD;
+}
+
+.entradas-donante-resumen-card span,
+.entradas-donante-resumen-card small {
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.entradas-donante-resumen-card strong {
+    color: var(--verde-oscuro);
+    font-family: "DM Serif Display", serif;
+    font-size: 36px;
+    font-weight: 400;
+}
+
+.entradas-donante-grilla {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.entradas-donante-ranking,
+.entradas-donante-articulos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+.entradas-donante-ranking li {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--crema-claro);
+}
+
+.entradas-donante-ranking i {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--salvia);
+}
+
+.entradas-donante-ranking button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.entradas-donante-ranking button.activo {
+    border-color: var(--verde-oscuro);
+}
+
+.entradas-donante-ranking strong {
+    display: block;
+    color: var(--texto);
+    font-size: 13px;
+}
+
+.entradas-donante-ranking small {
+    color: var(--texto-suave);
+    font-size: 11px;
+}
+
+.entradas-donante-ranking button>span {
+    color: var(--verde-oscuro);
+    font-family: "DM Serif Display", serif;
+    font-size: 24px;
+}
+
+.entradas-donante-articulos li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--crema);
+    font-size: 12px;
+}
+
+.entradas-donante-articulos li:last-child {
+    border-bottom: none;
+}
+
+.entradas-donante-articulos span {
+    color: var(--texto);
+}
+
+.entradas-donante-articulos strong {
+    color: var(--verde-oscuro);
+    white-space: nowrap;
+}
+
+.entradas-donante-tabla {
+    overflow-x: auto;
+}
+
+.entradas-donante-tabla table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.entradas-donante-tabla th,
+.entradas-donante-tabla td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--crema);
+    text-align: left;
+}
+
+.entradas-donante-tabla th {
+    color: var(--texto-suave);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.entradas-donante-tabla td {
+    color: var(--texto);
+}
+
+.entradas-donante-tabla tbody tr:hover {
+    background: var(--crema-claro);
+}
+
+.entradas-donante-vacio {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.entradas-donante-vacio span {
+    color: var(--coral);
+    font-size: 28px;
+}
+
+.entradas-donante-vacio h3 {
+    margin: 10px 0 6px;
+    color: var(--texto);
+    font-family: "DM Serif Display", serif;
+    font-size: 22px;
+    font-weight: 400;
+}
+
+.entradas-donante-vacio p {
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .entradas-donante-campos {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .entradas-donante-grilla {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .entradas-donante-campos,
+    .entradas-donante-resumen {
+        grid-template-columns: 1fr;
+    }
+}
