@@ -198,6 +198,8 @@
 .donaciones-gestion-donantes {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-bottom: 15px;
 }
 

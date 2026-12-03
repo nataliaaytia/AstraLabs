@@ -167,6 +167,9 @@ function Donaciones({ navegar, usuarioActual }) {
         </button>
 
         <div className="donaciones-gestion-donantes">
+          <button type="button" onClick={() => navegar("entradasDonante")}>
+            ▦ Entradas por donante
+          </button>
           <button type="button" onClick={() => navegar("donantes")}>
             ♡ Gestionar donantes
           </button>

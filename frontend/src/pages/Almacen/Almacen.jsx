@@ -331,6 +331,72 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Consulta y exporta la información del almacén</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("picosDonaciones")}
+                    >
+                        <span className="almacen-acceso-icono">▥</span>
+                        <strong>Picos de donaciones</strong>
+                        <small>Descubre en qué meses llegan más donaciones</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("entradasDonante")}
+                    >
+                        <span className="almacen-acceso-icono">♡</span>
+                        <strong>Entradas por donante</strong>
+                        <small>Qué donó cada donante en el periodo que elijas</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("rotacionMermas")}
+                    >
+                        <span className="almacen-acceso-icono">↻</span>
+                        <strong>Rotación y mermas</strong>
+                        <small>Qué se usa rápido, qué se queda quieto y qué se pierde</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("bitacora")}
+                    >
+                        <span className="almacen-acceso-icono">✎</span>
+                        <strong>Bitácora de movimientos</strong>
+                        <small>Quién hizo cada movimiento y cuándo</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("historialArticulo")}
+                    >
+                        <span className="almacen-acceso-icono">◷</span>
+                        <strong>Historial de un artículo</strong>
+                        <small>Todos los movimientos y el saldo de cada artículo</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("importarInventario")}
+                    >
+                        <span className="almacen-acceso-icono">▥</span>
+                        <strong>Importar desde Excel</strong>
+                        <small>Carga muchos artículos de una sola vez</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">

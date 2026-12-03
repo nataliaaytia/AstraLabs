@@ -25,6 +25,12 @@ import StockMinimo from "./pages/StockMinimo/StockMinimo";
 import Alertas from "./pages/Alertas/Alertas";
 import InsumosFaltantes from "./pages/InsumosFaltantes/InsumosFaltantes";
 import Reportes from "./pages/Reportes/Reportes";
+import PicosDonaciones from "./pages/PicosDonaciones/PicosDonaciones";
+import EntradasDonante from "./pages/EntradasDonante/EntradasDonante";
+import RotacionMermas from "./pages/RotacionMermas/RotacionMermas";
+import Bitacora from "./pages/Bitacora/Bitacora";
+import HistorialArticulo from "./pages/HistorialArticulo/HistorialArticulo";
+import ImportarInventario from "./pages/ImportarInventario/ImportarInventario";
 
 import { authApi } from "./services/authApi";
 
@@ -98,6 +104,12 @@ function App() {
             stockMinimo: esAdmin,
             alertas: esAdmin,
             reportes: esAdmin,
+            picosDonaciones: esAdmin,
+            entradasDonante: esAdmin || esRecepcion,
+            rotacionMermas: esAdmin,
+            bitacora: esAdmin,
+            historialArticulo: puedeVerAlmacen,
+            importarInventario: esAdmin,
         };
 
         if (!permisos[pagina]) {
@@ -265,6 +277,54 @@ function App() {
             case "reportes":
                 return esAdmin ? (
                     <Reportes navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "picosDonaciones":
+                return esAdmin ? (
+                    <PicosDonaciones navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "importarInventario":
+                return esAdmin ? (
+                    <ImportarInventario
+                        navegar={navegar}
+                        usuarioActual={usuarioActual}
+                    />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "historialArticulo":
+                return puedeVerAlmacen ? (
+                    <HistorialArticulo navegar={navegar} volverA="almacen" />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "bitacora":
+                return esAdmin ? (
+                    <Bitacora navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "rotacionMermas":
+                return esAdmin ? (
+                    <RotacionMermas navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "entradasDonante":
+                return esAdmin || esRecepcion ? (
+                    <EntradasDonante
+                        navegar={navegar}
+                        volverA={esAdmin ? "almacen" : "donaciones"}
+                    />
                 ) : (
                     <Home navegar={navegar} />
                 );
