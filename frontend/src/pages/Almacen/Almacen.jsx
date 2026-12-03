@@ -364,6 +364,17 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Qué se usa rápido, qué se queda quieto y qué se pierde</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("bitacora")}
+                    >
+                        <span className="almacen-acceso-icono">✎</span>
+                        <strong>Bitácora de movimientos</strong>
+                        <small>Quién hizo cada movimiento y cuándo</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">
