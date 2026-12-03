@@ -386,6 +386,17 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Todos los movimientos y el saldo de cada artículo</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("importarInventario")}
+                    >
+                        <span className="almacen-acceso-icono">▥</span>
+                        <strong>Importar desde Excel</strong>
+                        <small>Carga muchos artículos de una sola vez</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">

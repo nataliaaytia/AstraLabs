@@ -30,6 +30,7 @@ import EntradasDonante from "./pages/EntradasDonante/EntradasDonante";
 import RotacionMermas from "./pages/RotacionMermas/RotacionMermas";
 import Bitacora from "./pages/Bitacora/Bitacora";
 import HistorialArticulo from "./pages/HistorialArticulo/HistorialArticulo";
+import ImportarInventario from "./pages/ImportarInventario/ImportarInventario";
 
 import { authApi } from "./services/authApi";
 
@@ -108,6 +109,7 @@ function App() {
             rotacionMermas: esAdmin,
             bitacora: esAdmin,
             historialArticulo: puedeVerAlmacen,
+            importarInventario: esAdmin,
         };
 
         if (!permisos[pagina]) {
@@ -282,6 +284,16 @@ function App() {
             case "picosDonaciones":
                 return esAdmin ? (
                     <PicosDonaciones navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "importarInventario":
+                return esAdmin ? (
+                    <ImportarInventario
+                        navegar={navegar}
+                        usuarioActual={usuarioActual}
+                    />
                 ) : (
                     <Home navegar={navegar} />
                 );
