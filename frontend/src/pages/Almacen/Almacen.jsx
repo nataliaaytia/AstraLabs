@@ -375,6 +375,17 @@ function Almacen({ navegar, usuarioActual }) {
                         <small>Quién hizo cada movimiento y cuándo</small>
                         <span className="almacen-acceso-flecha">↗</span>
                     </button>
+
+                    <button
+                        type="button"
+                        className="almacen-acceso"
+                        onClick={() => navegar("historialArticulo")}
+                    >
+                        <span className="almacen-acceso-icono">◷</span>
+                        <strong>Historial de un artículo</strong>
+                        <small>Todos los movimientos y el saldo de cada artículo</small>
+                        <span className="almacen-acceso-flecha">↗</span>
+                    </button>
                 </div>
 
                 <div className="almacen-encabezado">

@@ -57,7 +57,7 @@ function generarMovimientos() {
     for (let i = 1; i <= 90; i += 1) {
         const tipo = tipoPara(i);
         const usuario = usuarioPara(tipo, i);
-        const articulo = ARTICULOS[(i * 5) % ARTICULOS.length];
+        const articulo = ARTICULOS[(i + Math.floor(i / 2) * 3) % ARTICULOS.length];
         const fecha = new Date(ahora.getTime() - i * 7.5 * 60 * 60 * 1000);
         const hora = 8 + ((i * 3) % 10);
         const minuto = (i * 17) % 60;

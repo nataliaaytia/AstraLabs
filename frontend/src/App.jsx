@@ -29,6 +29,7 @@ import PicosDonaciones from "./pages/PicosDonaciones/PicosDonaciones";
 import EntradasDonante from "./pages/EntradasDonante/EntradasDonante";
 import RotacionMermas from "./pages/RotacionMermas/RotacionMermas";
 import Bitacora from "./pages/Bitacora/Bitacora";
+import HistorialArticulo from "./pages/HistorialArticulo/HistorialArticulo";
 
 import { authApi } from "./services/authApi";
 
@@ -106,6 +107,7 @@ function App() {
             entradasDonante: esAdmin || esRecepcion,
             rotacionMermas: esAdmin,
             bitacora: esAdmin,
+            historialArticulo: puedeVerAlmacen,
         };
 
         if (!permisos[pagina]) {
@@ -280,6 +282,13 @@ function App() {
             case "picosDonaciones":
                 return esAdmin ? (
                     <PicosDonaciones navegar={navegar} />
+                ) : (
+                    <Home navegar={navegar} />
+                );
+
+            case "historialArticulo":
+                return puedeVerAlmacen ? (
+                    <HistorialArticulo navegar={navegar} volverA="almacen" />
                 ) : (
                     <Home navegar={navegar} />
                 );
