@@ -74,4 +74,85 @@ async function obtenerDonacionesPorMes({ desde, hasta, articuloId, donanteId }) 
   return rows;
 }
 
-module.exports = { obtenerNecesidadesCriticas, obtenerDonacionesPorMes };
+/**
+ * HU-23 (RF-23): movimientos con su día efectivo en La Paz. Para las entradas
+ * es la fecha de recepción del lote (puede ser anterior al registro); para el
+ * resto, el día en que se registró el movimiento.
+ */
+const MOVIMIENTOS_CON_DIA = `
+  SELECT x.* FROM (
+    SELECT m.articulo_id, m.tipo, m.motivo, m.cantidad_total,
+           CASE WHEN m.tipo = 'entrada'
+                THEN COALESCE((SELECT MIN(l.fecha_ingreso)
+                                 FROM movimiento_lotes ml JOIN lotes l ON l.id = ml.lote_id
+                                WHERE ml.movimiento_id = m.id),
+                              (m.fecha AT TIME ZONE 'America/La_Paz')::date)
+                ELSE (m.fecha AT TIME ZONE 'America/La_Paz')::date END AS dia
+      FROM movimientos m
+     WHERE m.tipo IN ('entrada', 'salida', 'merma', 'excedente')
+  ) x WHERE x.dia >= $1::date`;
+
+/**
+ * Entradas, salidas, mermas y excedentes por artículo en un periodo, con el stock
+ * al inicio y al final reconstruido a partir del stock actual y los movimientos.
+ */
+async function obtenerRotacionPorArticulo({ desde, hasta, categoriaId, q }) {
+  const params = [desde, hasta];
+  let filtros = "";
+  if (categoriaId) {
+    params.push(categoriaId);
+    filtros += ` AND a.categoria_id = $${params.length}`;
+  }
+  if (q) {
+    params.push(`%${q}%`);
+    filtros += ` AND a.nombre ILIKE $${params.length}`;
+  }
+
+  const { rows } = await pool.query(
+    `WITH mov AS (${MOVIMIENTOS_CON_DIA}),
+     agg AS (
+       SELECT articulo_id,
+              SUM(cantidad_total) FILTER (WHERE tipo = 'entrada'   AND dia <= $2::date) AS entradas,
+              SUM(cantidad_total) FILTER (WHERE tipo = 'salida'    AND dia <= $2::date) AS salidas,
+              SUM(cantidad_total) FILTER (WHERE tipo = 'merma'     AND dia <= $2::date) AS mermas,
+              SUM(cantidad_total) FILTER (WHERE tipo = 'excedente' AND dia <= $2::date) AS excedentes,
+              SUM(CASE WHEN tipo = 'entrada' THEN cantidad_total ELSE -cantidad_total END) AS neto_desde,
+              SUM(CASE WHEN tipo = 'entrada' THEN cantidad_total ELSE -cantidad_total END)
+                FILTER (WHERE dia > $2::date) AS neto_despues
+         FROM mov GROUP BY articulo_id
+     )
+     SELECT a.id AS articulo_id, a.nombre AS articulo, c.nombre AS categoria, a.unidad_medida,
+            COALESCE(s.stock_actual, 0) - COALESCE(g.neto_desde, 0) AS stock_inicial,
+            COALESCE(g.entradas, 0) AS entradas, COALESCE(g.salidas, 0) AS salidas,
+            COALESCE(g.mermas, 0) AS mermas, COALESCE(g.excedentes, 0) AS excedentes,
+            COALESCE(s.stock_actual, 0) - COALESCE(g.neto_despues, 0) AS stock_final
+       FROM articulos a
+       JOIN categorias c ON c.id = a.categoria_id
+       LEFT JOIN vw_stock_articulo s ON s.articulo_id = a.id
+       LEFT JOIN agg g ON g.articulo_id = a.id
+      WHERE a.activo = TRUE${filtros}
+      ORDER BY a.nombre`,
+    params,
+  );
+  return rows;
+}
+
+/** Mermas del periodo desglosadas por motivo (vencimiento, deterioro, pérdida). */
+async function obtenerMermasPorMotivo({ desde, hasta }) {
+  const { rows } = await pool.query(
+    `WITH mov AS (${MOVIMIENTOS_CON_DIA})
+     SELECT articulo_id, motivo, SUM(cantidad_total) AS cantidad
+       FROM mov
+      WHERE tipo = 'merma' AND dia <= $2::date
+      GROUP BY articulo_id, motivo`,
+    [desde, hasta],
+  );
+  return rows;
+}
+
+module.exports = {
+  obtenerNecesidadesCriticas,
+  obtenerDonacionesPorMes,
+  obtenerRotacionPorArticulo,
+  obtenerMermasPorMotivo,
+};
