@@ -8,6 +8,7 @@ import {
     textoDias,
 } from "../../data/alertas";
 import "../InventarioComun.css";
+import AvisosCorreo from "./AvisosCorreo";
 import "./Alertas.css";
 
 const FILTROS = [
@@ -233,6 +234,8 @@ function Alertas({ navegar }) {
                         ))}
                     </select>
                 </div>
+
+                <AvisosCorreo alertasStock={deStock} />
 
                 {mensaje && (
                     <div className="inv-mensaje exito" role="status">

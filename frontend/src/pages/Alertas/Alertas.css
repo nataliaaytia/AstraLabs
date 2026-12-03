@@ -278,9 +278,245 @@
     font-size: 12px;
 }
 
+.alertas-correo {
+    margin-bottom: 25px;
+    padding: 20px 22px;
+    border: 1px solid var(--crema);
+    border-radius: 18px;
+    background: white;
+}
+
+.alertas-correo-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.alertas-correo-cabecera>span:first-child {
+    color: var(--verde-oscuro);
+    font-size: 24px;
+}
+
+.alertas-correo-cabecera div {
+    flex: 1;
+}
+
+.alertas-correo-cabecera strong {
+    color: var(--texto);
+    font-size: 13px;
+}
+
+.alertas-correo-cabecera p {
+    margin-top: 4px;
+    color: var(--texto-suave);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.alertas-correo-interruptor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid var(--crema);
+    border-radius: 100px;
+    background: var(--crema-claro);
+    color: var(--texto-suave);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.alertas-correo-interruptor span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--crema);
+    transition: background 0.2s;
+}
+
+.alertas-correo-interruptor.activo {
+    background: #E8EADD;
+    color: var(--verde-oscuro);
+}
+
+.alertas-correo-interruptor.activo span {
+    background: var(--verde-oscuro);
+}
+
+.alertas-correo-destinos {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--crema-claro);
+}
+
+.alertas-correo-destinos small {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--texto-suave);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.alertas-correo-destinos ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+}
+
+.alertas-correo-destinos li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 6px 12px;
+    border: 1px solid var(--crema);
+    border-radius: 100px;
+    background: white;
+    color: var(--texto);
+    font-size: 12px;
+}
+
+.alertas-correo-destinos li button {
+    border: none;
+    background: none;
+    color: var(--coral);
+    font-size: 11px;
+}
+
+.alertas-correo-destinos form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.alertas-correo-destinos input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--crema);
+    border-radius: 11px;
+    background: white;
+    color: var(--texto);
+    font-size: 12px;
+}
+
+.alertas-correo-destinos form button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 100px;
+    background: var(--verde-oscuro);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.alertas-correo-destinos form button:hover {
+    background: var(--salvia);
+}
+
+.alertas-correo-previa {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px dashed var(--crema);
+    border-radius: 12px;
+    color: var(--texto);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.alertas-correo-previa-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--crema);
+    color: var(--texto-suave);
+    word-break: break-word;
+}
+
+.alertas-correo-previa b {
+    color: var(--texto);
+}
+
+.alertas-correo-previa table {
+    width: 100%;
+    margin: 10px 0;
+    border-collapse: collapse;
+}
+
+.alertas-correo-previa th,
+.alertas-correo-previa td {
+    padding: 8px;
+    border-bottom: 1px solid var(--crema);
+    text-align: left;
+}
+
+.alertas-correo-previa th {
+    color: var(--texto-suave);
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.alertas-correo-nota {
+    margin-top: 14px;
+    color: var(--texto-suave);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.alertas-correo .inv-mensaje {
+    margin: 14px 0 0;
+}
+
+.alertas-correo-acciones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.alertas-correo-acciones button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 100px;
+    background: var(--verde-oscuro);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.alertas-correo-acciones button:hover {
+    background: var(--salvia);
+}
+
+.alertas-correo-acciones button.secundario {
+    border: 1px solid var(--crema);
+    background: white;
+    color: var(--texto);
+}
+
+.alertas-correo-acciones button.secundario:hover {
+    background: var(--crema);
+}
+
+
 @media (max-width: 650px) {
     .alertas-configuracion {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .alertas-correo-cabecera {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .alertas-correo-destinos form {
+        flex-direction: column;
     }
 }
