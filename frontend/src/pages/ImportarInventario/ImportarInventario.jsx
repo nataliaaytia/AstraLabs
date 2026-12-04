@@ -8,6 +8,7 @@ import {
     procesarFilas,
     registrarImportacion,
 } from "../../data/importarInventario";
+import { importarInventario } from "../../services/importacionApi";
 import "../InventarioComun.css";
 import "./ImportarInventario.css";
 
@@ -37,6 +38,9 @@ function ImportarInventario({ navegar, usuarioActual }) {
     const [error, setError] = useState("");
     const [mensaje, setMensaje] = useState("");
     const [historial, setHistorial] = useState(cargarImportaciones);
+    const [importando, setImportando] = useState(false);
+    const [avance, setAvance] = useState(null);
+    const [fallidas, setFallidas] = useState([]);
 
     const validas = filas.filter((f) => f.valida);
     const conErrores = filas.filter((f) => !f.valida);
@@ -53,6 +57,7 @@ function ImportarInventario({ navegar, usuarioActual }) {
 
         setError("");
         setMensaje("");
+        setFallidas([]);
         setFilas([]);
         setFiltro("todas");
 
@@ -102,21 +107,59 @@ function ImportarInventario({ navegar, usuarioActual }) {
         if (entrada.current) entrada.current.value = "";
     };
 
-    const confirmar = () => {
-        const nuevo = registrarImportacion({
-            archivo: archivo.name,
-            filas,
-            usuario: usuarioActual?.nombre,
-        });
+    // Crea los artículos que falten y registra su stock como entradas en el backend.
+    const confirmar = async () => {
+        setImportando(true);
+        setError("");
+        setMensaje("");
+        setFallidas([]);
+        setAvance({ hechas: 0, total: validas.length });
 
-        setHistorial(nuevo);
-        setMensaje(
-            `Se importaron ${validas.length} artículo${validas.length === 1 ? "" : "s"} al inventario ✿` +
-            (conErrores.length
-                ? ` Quedaron ${conErrores.length} fila${conErrores.length === 1 ? "" : "s"} sin importar por errores.`
-                : "")
-        );
-        reiniciar();
+        try {
+            const resultado = await importarInventario(validas, setAvance);
+            const importadas = validas.length - resultado.fallidas.length;
+
+            if (importadas > 0) {
+                setHistorial(
+                    registrarImportacion({
+                        archivo: archivo.name,
+                        usuario: usuarioActual?.nombre,
+                        articulos: importadas,
+                        omitidas: filas.length - importadas,
+                        unidades: resultado.unidades,
+                    })
+                );
+            }
+
+            setFallidas(resultado.fallidas);
+
+            if (importadas === 0) {
+                // No se guardó nada: se conserva el archivo para poder reintentar.
+                setError("No se pudo importar ninguna fila. Revisa los motivos y vuelve a intentarlo.");
+                return;
+            }
+
+            const nuevos = resultado.creados;
+            const existentes = resultado.existentes;
+
+            reiniciar();
+            setMensaje(
+                `Se importaron ${importadas} fila${importadas === 1 ? "" : "s"} al inventario ✿ ` +
+                `(${nuevos} artículo${nuevos === 1 ? "" : "s"} nuevo${nuevos === 1 ? "" : "s"}` +
+                `${existentes ? `, ${existentes} que ya existía${existentes === 1 ? "" : "n"}` : ""}).` +
+                (conErrores.length
+                    ? ` Quedaron ${conErrores.length} fila${conErrores.length === 1 ? "" : "s"} sin importar por errores.`
+                    : "") +
+                (resultado.fallidas.length
+                    ? ` ${resultado.fallidas.length} fila${resultado.fallidas.length === 1 ? "" : "s"} no se pudo guardar.`
+                    : "")
+            );
+        } catch (err) {
+            setError(err.message || "No se pudo completar la importación.");
+        } finally {
+            setImportando(false);
+            setAvance(null);
+        }
     };
 
     return (
@@ -222,6 +265,19 @@ function ImportarInventario({ navegar, usuarioActual }) {
                     </div>
                 )}
 
+                {fallidas.length > 0 && (
+                    <div className="inv-mensaje error" role="alert">
+                        <strong>Filas que no se pudieron guardar:</strong>
+                        <ul>
+                            {fallidas.map((f) => (
+                                <li key={`${f.numero}-${f.error}`}>
+                                    Fila {f.numero} ({f.nombre}): {f.error}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
                 {filas.length > 0 && (
                     <div className="inv-tarjeta importar-revision">
                         <div className="importar-paso-titulo">
@@ -315,7 +371,12 @@ function ImportarInventario({ navegar, usuarioActual }) {
                         </div>
 
                         <div className="importar-acciones">
-                            <button type="button" className="secundario" onClick={reiniciar}>
+                            <button
+                                type="button"
+                                className="secundario"
+                                onClick={reiniciar}
+                                disabled={importando}
+                            >
                                 Cancelar
                             </button>
 
@@ -323,9 +384,11 @@ function ImportarInventario({ navegar, usuarioActual }) {
                                 type="button"
                                 className="inv-boton"
                                 onClick={confirmar}
-                                disabled={validas.length === 0}
+                                disabled={validas.length === 0 || importando}
                             >
-                                ✓ Importar {validas.length} artículo{validas.length === 1 ? "" : "s"}
+                                {importando && avance
+                                    ? `Importando ${avance.hechas} de ${avance.total}...`
+                                    : `✓ Importar ${validas.length} artículo${validas.length === 1 ? "" : "s"}`}
                             </button>
                         </div>
 
