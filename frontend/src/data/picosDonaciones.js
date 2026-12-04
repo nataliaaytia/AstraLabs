@@ -1,9 +1,5 @@
-const MESES = [
-    "Ene", "Feb", "Mar", "Abr", "May", "Jun",
-    "Jul", "Ago", "Sep", "Oct", "Nov", "Dic",
-];
-
-const ENTRADAS_POR_MES = [9, 7, 11, 8, 14, 10, 12, 16, 9, 13, 18, 27];
+// Los datos vienen del backend (GET /api/reportes/donaciones/por-mes).
+// Aquí quedan las opciones de periodo y los cálculos que usa la pantalla.
 
 export const OPCIONES_PERIODO = [
     { valor: 6, texto: "Últimos 6 meses" },
@@ -11,30 +7,17 @@ export const OPCIONES_PERIODO = [
     { valor: 24, texto: "Últimos 24 meses" },
 ];
 
-export function obtenerDonacionesPorMes(cantidadMeses = 12) {
+function aTexto(fecha) {
+    return fecha.toLocaleDateString("en-CA");
+}
+
+// Rango [desde, hasta] que cubre los últimos N meses, incluido el actual.
+export function rangoUltimosMeses(cantidadMeses) {
     const hoy = new Date();
-    const meses = [];
-
-    for (let i = cantidadMeses - 1; i >= 0; i -= 1) {
-        const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
-        const anio = fecha.getFullYear();
-        const mes = fecha.getMonth();
-        const variacion = (anio % 2 === 0 ? 1 : -1) * (mes % 3);
-        const entradas = Math.max(ENTRADAS_POR_MES[mes] + variacion, 0);
-
-        meses.push({
-            mes: `${anio}-${String(mes + 1).padStart(2, "0")}`,
-            etiqueta: `${MESES[mes]} ${anio}`,
-            entradas,
-            articulos_distintos: Math.ceil(entradas * 0.6),
-            donantes_distintos: Math.ceil(entradas / 3),
-        });
-    }
 
     return {
-        total_entradas: meses.reduce((acc, m) => acc + m.entradas, 0),
-        pico: buscarPico(meses),
-        meses,
+        desde: aTexto(new Date(hoy.getFullYear(), hoy.getMonth() - (cantidadMeses - 1), 1)),
+        hasta: aTexto(hoy),
     };
 }
 
