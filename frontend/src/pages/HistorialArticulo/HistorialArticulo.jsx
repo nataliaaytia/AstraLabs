@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { NOMBRES_MOTIVO, TIPOS_MOVIMIENTO, textoDia } from "../../data/bitacora";
+import { useEffect, useState } from "react";
+import { inventarioApi } from "../../services/inventarioApi";
+import { TIPOS_MOVIMIENTO, textoDia } from "../../data/bitacora";
 import {
-    obtenerArticulosConMovimientos,
-    obtenerHistorial,
+    normalizarLineaKardex,
     signoMovimiento,
     totalesHistorial,
 } from "../../data/historialArticulo";
@@ -12,12 +12,16 @@ import "./HistorialArticulo.css";
 const ANCHO = 600;
 const ALTO = 150;
 
-function detalleMovimiento(m) {
-    if (m.tipo === "entrada" && m.donante) return `Donado por ${m.donante}`;
-    if (m.tipo === "salida" && m.destino) return `Hacia ${m.destino}`;
-    if (m.tipo === "merma" && m.motivo) return `Baja ${NOMBRES_MOTIVO[m.motivo]}`;
-    if (m.tipo === "excedente" && m.destino) return `Para ${m.destino}`;
-    return m.observaciones ?? "—";
+// Hora del registro en La Paz (el kardex trae la marca de tiempo completa).
+function horaDeRegistro(fechaRegistro) {
+    if (!fechaRegistro) return "";
+
+    return new Date(fechaRegistro).toLocaleTimeString("es-BO", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "America/La_Paz",
+    });
 }
 
 function GraficoSaldo({ puntos, inicial }) {
@@ -49,31 +53,98 @@ function GraficoSaldo({ puntos, inicial }) {
 }
 
 function HistorialArticulo({ navegar, volverA = "almacen" }) {
-    const articulos = obtenerArticulosConMovimientos();
-
-    const [articuloId, setArticuloId] = useState(String(articulos[0]?.id ?? ""));
+    const [articulos, setArticulos] = useState([]);
+    const [articuloId, setArticuloId] = useState("");
     const [tipo, setTipo] = useState("");
     const [desde, setDesde] = useState("");
     const [hasta, setHasta] = useState("");
 
-    const articulo = articulos.find((a) => String(a.id) === articuloId);
-    const historial = obtenerHistorial(articuloId);
-    const rangoInvalido = desde && hasta && desde > hasta;
+    const [kardex, setKardex] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
 
-    const filtrados = rangoInvalido
+    const rangoInvalido = Boolean(desde && hasta && desde > hasta);
+
+    // Artículos para el selector.
+    useEffect(() => {
+        let activo = true;
+
+        inventarioApi
+            .listarArticulos()
+            .then((lista) => {
+                if (!activo) return;
+
+                setArticulos(lista);
+                setArticuloId((actual) => actual || String(lista[0]?.id ?? ""));
+
+                if (lista.length === 0) setCargando(false);
+            })
+            .catch((err) => {
+                if (!activo) return;
+
+                setError(err.message);
+                setCargando(false);
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    // Kardex del artículo elegido (GET /api/articulos/:id/kardex).
+    useEffect(() => {
+        if (!articuloId || rangoInvalido) return undefined;
+
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            setCargando(true);
+            setError("");
+
+            inventarioApi
+                .obtenerKardex(articuloId, { desde, hasta, orden: "desc", limite: 500 })
+                .then((datos) => {
+                    if (activo) setKardex(datos);
+                })
+                .catch((err) => {
+                    if (!activo) return;
+
+                    setKardex(null);
+                    setError(err.message);
+                })
+                .finally(() => {
+                    if (activo) setCargando(false);
+                });
+        }, 150);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [articuloId, desde, hasta, rangoInvalido]);
+
+    const datos = kardex && String(kardex.articulo.id) === articuloId ? kardex : null;
+    const articulo = datos?.articulo;
+    const unidad = articulo?.unidad_medida ?? "";
+
+    // El backend devuelve el más reciente primero (orden desc).
+    const movimientos = rangoInvalido || !datos
         ? []
-        : historial.movimientos.filter(
-            (m) =>
-                (!tipo || m.tipo === tipo) &&
-                (!desde || m.fecha >= desde) &&
-                (!hasta || m.fecha <= hasta)
-        );
-    const totales = totalesHistorial(historial.movimientos);
-    const cronologico = [...historial.movimientos].reverse().map((m) => m.saldo);
-    const ultimo = historial.movimientos[0];
+        : datos.movimientos.map((m) => ({
+            ...normalizarLineaKardex(m, unidad),
+            hora: horaDeRegistro(m.fecha_registro),
+        }));
+
+    const filtrados = movimientos.filter((m) => !tipo || m.tipo === tipo);
+    const totales = totalesHistorial(datos?.totales);
+    const stockInicial = datos?.saldo_inicial ?? 0;
+    const stockActual = articulo?.stock_actual ?? 0;
+    const cronologico = [...movimientos].reverse().map((m) => m.saldo);
+    const ultimo = movimientos[0];
 
     const cambiarArticulo = (valor) => {
         setArticuloId(valor);
+        setKardex(null);
         setTipo("");
         setDesde("");
         setHasta("");
@@ -120,31 +191,59 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                     </div>
                 </div>
 
+                {error && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ {error}
+                    </div>
+                )}
+
+                {rangoInvalido && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ La fecha "desde" no puede ser posterior a la fecha "hasta".
+                    </div>
+                )}
+
+                {datos && datos.cuadra_con_stock === false && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ El saldo del historial no coincide con el stock actual del artículo.
+                        Revisa los movimientos registrados.
+                    </div>
+                )}
+
+                {!articulo && cargando && !error && (
+                    <div className="inv-tarjeta">
+                        <div className="historial-vacio">
+                            <span>◷</span>
+                            <p>Cargando el historial...</p>
+                        </div>
+                    </div>
+                )}
+
                 {articulo && (
                     <>
                         <div className="historial-resumen">
                             <div className="historial-resumen-card destacado">
                                 <span>Stock actual</span>
-                                <strong>{historial.stockActual}</strong>
-                                <small>{articulo.unidad}</small>
+                                <strong>{stockActual}</strong>
+                                <small>{unidad}</small>
                             </div>
 
                             <div className="historial-resumen-card">
                                 <span>Entró</span>
-                                <strong>+{(totales.entrada ?? 0) + (totales.ajuste ?? 0)}</strong>
-                                <small>{articulo.unidad} en entradas y ajustes</small>
+                                <strong>+{totales.entrada}</strong>
+                                <small>{unidad} en entradas</small>
                             </div>
 
                             <div className="historial-resumen-card">
                                 <span>Salió</span>
-                                <strong>−{(totales.salida ?? 0) + (totales.excedente ?? 0)}</strong>
-                                <small>{articulo.unidad} en salidas y excedentes</small>
+                                <strong>−{totales.salida + totales.excedente}</strong>
+                                <small>{unidad} en salidas y excedentes</small>
                             </div>
 
                             <div className="historial-resumen-card">
                                 <span>Se perdió</span>
-                                <strong>−{totales.merma ?? 0}</strong>
-                                <small>{articulo.unidad} en mermas</small>
+                                <strong>−{totales.merma}</strong>
+                                <small>{unidad} en mermas</small>
                             </div>
                         </div>
 
@@ -158,11 +257,11 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                                 </span>
                             </div>
 
-                            <GraficoSaldo puntos={cronologico} inicial={historial.stockInicial} />
+                            <GraficoSaldo puntos={cronologico} inicial={stockInicial} />
 
                             <div className="historial-grafico-pie">
-                                <span>Inicio: {historial.stockInicial} {articulo.unidad}</span>
-                                <span>Ahora: {historial.stockActual} {articulo.unidad}</span>
+                                <span>Inicio: {stockInicial} {unidad}</span>
+                                <span>Ahora: {stockActual} {unidad}</span>
                             </div>
                         </div>
 
@@ -170,7 +269,7 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                             <div className="historial-barra">
                                 <h2>Movimientos</h2>
                                 <span>
-                                    {filtrados.length} de {historial.movimientos.length}
+                                    {filtrados.length} de {datos?.total ?? movimientos.length}
                                 </span>
                             </div>
 
@@ -187,7 +286,7 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                                     </button>
 
                                     {TIPOS_MOVIMIENTO.filter((t) =>
-                                        historial.movimientos.some((m) => m.tipo === t.valor)
+                                        movimientos.some((m) => m.tipo === t.valor)
                                     ).map((t) => (
                                         <button
                                             type="button"
@@ -221,9 +320,10 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                                 </div>
                             </div>
 
-                            {rangoInvalido && (
-                                <div className="inv-mensaje error" role="alert">
-                                    ✕ La fecha "desde" no puede ser posterior a la fecha "hasta".
+                            {datos && datos.total > movimientos.length && (
+                                <div className="inv-mensaje" role="status">
+                                    ✧ Mostrando los {movimientos.length} movimientos más recientes de {datos.total}.
+                                    Acota las fechas para ver el resto.
                                 </div>
                             )}
 
@@ -272,7 +372,7 @@ function HistorialArticulo({ navegar, volverA = "almacen" }) {
                                                                 {m.saldo} {m.unidad_medida}
                                                             </strong>
                                                         </td>
-                                                        <td>{detalleMovimiento(m)}</td>
+                                                        <td>{m.detalle ?? "—"}</td>
                                                         <td>{m.registrado_por}</td>
                                                     </tr>
                                                 );

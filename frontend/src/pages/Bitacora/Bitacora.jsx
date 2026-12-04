@@ -1,27 +1,19 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { authApi } from "../../services/authApi";
+import { inventarioApi } from "../../services/inventarioApi";
 import {
-    NOMBRES_MOTIVO,
     TIPOS_MOVIMIENTO,
-    actividadPorUsuario,
     agruparPorDia,
     iniciales,
-    obtenerMovimientos,
+    normalizarMovimiento,
     textoDia,
-    usuariosDe,
 } from "../../data/bitacora";
 import { ETIQUETAS_ROLES } from "../../data/usuariosDemo";
 import "../InventarioComun.css";
 import "./Bitacora.css";
 
 const POR_PAGINA = 25;
-
-function detalleMovimiento(m) {
-    if (m.tipo === "entrada" && m.donante) return `donado por ${m.donante}`;
-    if (m.tipo === "salida" && m.destino) return `hacia ${m.destino}`;
-    if (m.tipo === "merma" && m.motivo) return NOMBRES_MOTIVO[m.motivo];
-    if (m.tipo === "excedente" && m.destino) return `para ${m.destino}`;
-    return m.observaciones ?? "";
-}
+const ESPERA_BUSQUEDA_MS = 300;
 
 function Bitacora({ navegar }) {
     const [usuario, setUsuario] = useState("");
@@ -29,24 +21,145 @@ function Bitacora({ navegar }) {
     const [desde, setDesde] = useState("");
     const [hasta, setHasta] = useState("");
     const [busqueda, setBusqueda] = useState("");
-    const [visibles, setVisibles] = useState(POR_PAGINA);
 
-    const rangoInvalido = desde && hasta && desde > hasta;
-    const todos = obtenerMovimientos();
-    const usuarios = usuariosDe(todos);
+    const [usuarios, setUsuarios] = useState([]);
+    const [actividad, setActividad] = useState([]);
+    const [movimientos, setMovimientos] = useState([]);
+    const [total, setTotal] = useState(0);
+    const [cargando, setCargando] = useState(true);
+    const [cargandoMas, setCargandoMas] = useState(false);
+    const [error, setError] = useState("");
 
-    const movimientos = rangoInvalido
-        ? []
-        : obtenerMovimientos({ desde, hasta, tipo, usuario, busqueda });
-    const actividad = actividadPorUsuario(
-        rangoInvalido ? [] : obtenerMovimientos({ desde, hasta, tipo, busqueda })
+    const rangoInvalido = Boolean(desde && hasta && desde > hasta);
+
+    // Filtros que se envían al backend (GET /api/bitacora).
+    const filtros = useMemo(
+        () => ({
+            desde,
+            hasta,
+            tipo,
+            q: busqueda.trim(),
+        }),
+        [desde, hasta, tipo, busqueda]
     );
-    const dias = agruparPorDia(movimientos.slice(0, visibles));
 
-    const cambiar = (setter) => (valor) => {
-        setter(valor);
-        setVisibles(POR_PAGINA);
-    };
+    // Lista de usuarios para el selector (solo Administradora).
+    useEffect(() => {
+        let activo = true;
+
+        authApi
+            .listarUsuarios()
+            .then((lista) => {
+                if (activo) setUsuarios(lista);
+            })
+            .catch(() => {
+                // Sin la lista el selector queda vacío, pero la bitácora sigue funcionando.
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    // Movimientos de la primera página cada vez que cambian los filtros.
+    useEffect(() => {
+        if (rangoInvalido) return undefined;
+
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            setCargando(true);
+            setError("");
+
+            inventarioApi
+                .listarBitacora({
+                    ...filtros,
+                    usuarioId: usuario,
+                    limite: POR_PAGINA,
+                    offset: 0,
+                })
+                .then((respuesta) => {
+                    if (!activo) return;
+
+                    setMovimientos(respuesta.movimientos.map(normalizarMovimiento));
+                    setTotal(respuesta.total);
+                })
+                .catch((err) => {
+                    if (activo) setError(err.message);
+                })
+                .finally(() => {
+                    if (activo) setCargando(false);
+                });
+        }, ESPERA_BUSQUEDA_MS);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [filtros, usuario, rangoInvalido]);
+
+    // Cuántos movimientos tiene cada usuario con los filtros actuales.
+    useEffect(() => {
+        if (rangoInvalido || usuarios.length === 0) return undefined;
+
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            Promise.all(
+                usuarios.map((u) =>
+                    inventarioApi
+                        .listarBitacora({ ...filtros, usuarioId: u.id, limite: 1 })
+                        .then((respuesta) => ({
+                            id: u.id,
+                            usuario: u.nombre,
+                            rol: u.rol,
+                            total: respuesta.total,
+                        }))
+                )
+            )
+                .then((lista) => {
+                    if (!activo) return;
+
+                    setActividad(
+                        lista
+                            .filter((a) => a.total > 0)
+                            .sort((a, b) => b.total - a.total)
+                    );
+                })
+                .catch(() => {
+                    if (activo) setActividad([]);
+                });
+        }, ESPERA_BUSQUEDA_MS);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [filtros, usuarios, rangoInvalido]);
+
+    const verMas = useCallback(async () => {
+        setCargandoMas(true);
+        setError("");
+
+        try {
+            const respuesta = await inventarioApi.listarBitacora({
+                ...filtros,
+                usuarioId: usuario,
+                limite: POR_PAGINA,
+                offset: movimientos.length,
+            });
+
+            setMovimientos((anteriores) => [
+                ...anteriores,
+                ...respuesta.movimientos.map(normalizarMovimiento),
+            ]);
+            setTotal(respuesta.total);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setCargandoMas(false);
+        }
+    }, [filtros, usuario, movimientos.length]);
 
     const limpiar = () => {
         setUsuario("");
@@ -54,10 +167,14 @@ function Bitacora({ navegar }) {
         setDesde("");
         setHasta("");
         setBusqueda("");
-        setVisibles(POR_PAGINA);
     };
 
     const hayFiltros = usuario || tipo || desde || hasta || busqueda;
+
+    const visibles = rangoInvalido ? [] : movimientos;
+    const totalVisible = rangoInvalido ? 0 : total;
+    const actividadVisible = rangoInvalido ? [] : actividad;
+    const dias = agruparPorDia(visibles);
 
     return (
         <section className="inv-pagina bitacora-pagina">
@@ -86,13 +203,13 @@ function Bitacora({ navegar }) {
                 </div>
 
                 <div className="bitacora-usuarios">
-                    {actividad.map((a) => (
+                    {actividadVisible.map((a) => (
                         <button
                             type="button"
-                            key={a.usuario}
-                            className={`bitacora-usuario ${usuario === a.usuario ? "activo" : ""}`}
+                            key={a.id}
+                            className={`bitacora-usuario ${usuario === String(a.id) ? "activo" : ""}`}
                             onClick={() =>
-                                cambiar(setUsuario)(usuario === a.usuario ? "" : a.usuario)
+                                setUsuario(usuario === String(a.id) ? "" : String(a.id))
                             }
                         >
                             <span className="bitacora-avatar">{iniciales(a.usuario)}</span>
@@ -112,7 +229,7 @@ function Bitacora({ navegar }) {
                             role="tab"
                             aria-selected={tipo === ""}
                             className={tipo === "" ? "activo" : ""}
-                            onClick={() => cambiar(setTipo)("")}
+                            onClick={() => setTipo("")}
                         >
                             Todos
                         </button>
@@ -124,7 +241,7 @@ function Bitacora({ navegar }) {
                                 role="tab"
                                 aria-selected={tipo === t.valor}
                                 className={tipo === t.valor ? "activo" : ""}
-                                onClick={() => cambiar(setTipo)(t.valor)}
+                                onClick={() => setTipo(t.valor)}
                             >
                                 {t.simbolo} {t.texto}
                             </button>
@@ -137,12 +254,12 @@ function Bitacora({ navegar }) {
                             <select
                                 id="bitacora-usuario"
                                 value={usuario}
-                                onChange={(e) => cambiar(setUsuario)(e.target.value)}
+                                onChange={(e) => setUsuario(e.target.value)}
                             >
                                 <option value="">Todos los usuarios</option>
                                 {usuarios.map((u) => (
-                                    <option key={u} value={u}>
-                                        {u}
+                                    <option key={u.id} value={u.id}>
+                                        {u.nombre}
                                     </option>
                                 ))}
                             </select>
@@ -155,7 +272,7 @@ function Bitacora({ navegar }) {
                                 type="search"
                                 value={busqueda}
                                 placeholder="Buscar artículo..."
-                                onChange={(e) => cambiar(setBusqueda)(e.target.value)}
+                                onChange={(e) => setBusqueda(e.target.value)}
                             />
                         </div>
 
@@ -166,7 +283,7 @@ function Bitacora({ navegar }) {
                                 type="date"
                                 value={desde}
                                 max={hasta || undefined}
-                                onChange={(e) => cambiar(setDesde)(e.target.value)}
+                                onChange={(e) => setDesde(e.target.value)}
                             />
                         </div>
 
@@ -177,7 +294,7 @@ function Bitacora({ navegar }) {
                                 type="date"
                                 value={hasta}
                                 min={desde || undefined}
-                                onChange={(e) => cambiar(setHasta)(e.target.value)}
+                                onChange={(e) => setHasta(e.target.value)}
                             />
                         </div>
 
@@ -198,15 +315,26 @@ function Bitacora({ navegar }) {
                     </div>
                 )}
 
+                {error && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ {error}
+                    </div>
+                )}
+
                 <div className="inv-tarjeta">
                     <div className="bitacora-barra">
                         <h2>Movimientos</h2>
                         <span>
-                            {movimientos.length} registro{movimientos.length === 1 ? "" : "s"}
+                            {totalVisible} registro{totalVisible === 1 ? "" : "s"}
                         </span>
                     </div>
 
-                    {movimientos.length === 0 ? (
+                    {cargando && visibles.length === 0 ? (
+                        <div className="bitacora-vacio">
+                            <span>✎</span>
+                            <h3>Buscando movimientos...</h3>
+                        </div>
+                    ) : visibles.length === 0 ? (
                         <div className="bitacora-vacio">
                             <span>♡</span>
                             <h3>No hay movimientos con estos filtros</h3>
@@ -223,7 +351,7 @@ function Bitacora({ navegar }) {
                                             const info = TIPOS_MOVIMIENTO.find(
                                                 (t) => t.valor === m.tipo
                                             );
-                                            const detalle = detalleMovimiento(m);
+                                            const detalle = m.detalle;
 
                                             return (
                                                 <li key={m.id}>
@@ -255,13 +383,16 @@ function Bitacora({ navegar }) {
                                 </div>
                             ))}
 
-                            {visibles < movimientos.length && (
+                            {visibles.length < totalVisible && (
                                 <button
                                     type="button"
                                     className="bitacora-mas"
-                                    onClick={() => setVisibles(visibles + POR_PAGINA)}
+                                    onClick={verMas}
+                                    disabled={cargandoMas}
                                 >
-                                    Ver más movimientos ({movimientos.length - visibles} restantes)
+                                    {cargandoMas
+                                        ? "Cargando..."
+                                        : `Ver más movimientos (${totalVisible - visibles.length} restantes)`}
                                 </button>
                             )}
                         </>

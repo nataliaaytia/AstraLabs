@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { inventarioApi } from "../../services/inventarioApi";
 import {
     OPCIONES_PERIODO,
     buscarMesMasBajo,
     nivelMes,
-    obtenerDonacionesPorMes,
     promedioEntradas,
+    rangoUltimosMeses,
 } from "../../data/picosDonaciones";
 import "../InventarioComun.css";
 import "./PicosDonaciones.css";
@@ -16,11 +17,45 @@ const NOMBRES_NIVEL = {
     bajo: "Bajo",
 };
 
+const REPORTE_VACIO = { total_entradas: 0, pico: null, meses: [] };
+
 function PicosDonaciones({ navegar }) {
     const [periodo, setPeriodo] = useState(12);
     const [seleccionado, setSeleccionado] = useState(null);
+    const [reporte, setReporte] = useState(REPORTE_VACIO);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
 
-    const reporte = obtenerDonacionesPorMes(periodo);
+    // GET /api/reportes/donaciones/por-mes (el backend completa los meses sin donaciones).
+    useEffect(() => {
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            setCargando(true);
+            setError("");
+
+            inventarioApi
+                .obtenerDonacionesPorMes(rangoUltimosMeses(periodo))
+                .then((datos) => {
+                    if (activo) setReporte(datos);
+                })
+                .catch((err) => {
+                    if (!activo) return;
+
+                    setReporte(REPORTE_VACIO);
+                    setError(err.message);
+                })
+                .finally(() => {
+                    if (activo) setCargando(false);
+                });
+        }, 0);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [periodo]);
+
     const { meses, pico, total_entradas: total } = reporte;
     const promedio = promedioEntradas(meses);
     const masBajo = buscarMesMasBajo(meses);
@@ -77,6 +112,12 @@ function PicosDonaciones({ navegar }) {
                     </select>
                 </div>
 
+                {error && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ {error}
+                    </div>
+                )}
+
                 <div className="picos-resumen">
                     <div className="picos-resumen-card destacado">
                         <span>Mes con más donaciones</span>
@@ -123,7 +164,11 @@ function PicosDonaciones({ navegar }) {
                         </div>
                     </div>
 
-                    {total === 0 ? (
+                    {cargando ? (
+                        <div className="inv-vacio">
+                            Contando las donaciones...
+                        </div>
+                    ) : total === 0 ? (
                         <div className="inv-vacio">
                             No hay donaciones registradas en este periodo (｡•́︿•̀｡)
                         </div>

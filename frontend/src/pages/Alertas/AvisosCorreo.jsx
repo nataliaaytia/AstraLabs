@@ -1,78 +1,66 @@
-import { useState } from "react";
-import {
-    armarCorreoStockBajo,
-    cargarAvisosCorreo,
-    correoValido,
-    guardarAvisosCorreo,
-} from "../../data/avisosCorreo";
+import { useEffect, useState } from "react";
+import { inventarioApi } from "../../services/inventarioApi";
+import { armarCorreoStockBajo } from "../../data/avisosCorreo";
 
+/**
+ * Avisos por correo de stock mínimo (HU-13).
+ *
+ * El envío lo hace el backend con Brevo: se dispara solo cuando aparece una
+ * alerta de stock mínimo nueva. Los destinatarios (MAIL_ADMIN) se definen en el
+ * .env del servidor, por eso aquí se muestran enmascarados y no se editan.
+ */
 function AvisosCorreo({ alertasStock }) {
-    const [configuracion, setConfiguracion] = useState(cargarAvisosCorreo);
-    const [nuevoCorreo, setNuevoCorreo] = useState("");
+    const [estado, setEstado] = useState(null);
     const [verPrevia, setVerPrevia] = useState(false);
     const [mensaje, setMensaje] = useState("");
     const [error, setError] = useState("");
+    const [enviando, setEnviando] = useState("");
 
-    const guardar = (cambios, texto) => {
-        const siguiente = { ...configuracion, ...cambios };
+    useEffect(() => {
+        let activo = true;
 
-        setConfiguracion(siguiente);
-        guardarAvisosCorreo(siguiente);
+        inventarioApi
+            .obtenerEstadoNotificaciones()
+            .then((datos) => {
+                if (activo) setEstado(datos);
+            })
+            .catch((err) => {
+                if (activo) setError(err.message);
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const ejecutar = async (accion, enviar, textoExito) => {
+        setEnviando(accion);
         setError("");
-        setMensaje(texto);
-    };
+        setMensaje("");
 
-    const cambiarActivo = () => {
-        if (!configuracion.activo && configuracion.destinatarios.length === 0) {
-            setMensaje("");
-            setError("Agrega al menos un correo antes de activar los avisos.");
-            return;
+        try {
+            setMensaje(textoExito(await enviar()));
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setEnviando("");
         }
-
-        guardar(
-            { activo: !configuracion.activo },
-            configuracion.activo
-                ? "Avisos por correo desactivados."
-                : "¡Listo! Te avisaremos cuando algo llegue a su stock mínimo ✿"
-        );
     };
 
-    const agregarCorreo = (evento) => {
-        evento.preventDefault();
-
-        const correo = nuevoCorreo.trim().toLowerCase();
-
-        if (!correoValido(correo)) {
-            setMensaje("");
-            setError("Escribe un correo válido, por ejemplo nombre@correo.com");
-            return;
-        }
-
-        if (configuracion.destinatarios.includes(correo)) {
-            setMensaje("");
-            setError("Ese correo ya está en la lista.");
-            return;
-        }
-
-        guardar(
-            { destinatarios: [...configuracion.destinatarios, correo] },
-            `${correo} recibirá los avisos de stock bajo.`
+    const enviarPrueba = () =>
+        ejecutar("prueba", inventarioApi.enviarCorreoPrueba, (r) =>
+            `Correo de prueba enviado a ${r.destinatarios.join(", ")}.`
         );
-        setNuevoCorreo("");
-    };
 
-    const quitarCorreo = (correo) => {
-        const restantes = configuracion.destinatarios.filter((c) => c !== correo);
-
-        guardar(
-            {
-                destinatarios: restantes,
-                activo: restantes.length > 0 && configuracion.activo,
-            },
-            `${correo} ya no recibirá avisos.`
+    const reenviar = () =>
+        ejecutar("reenviar", inventarioApi.reenviarAvisosStock, (r) =>
+            r.enviado
+                ? `Aviso enviado con ${r.total} artículo${r.total === 1 ? "" : "s"} en stock mínimo.`
+                : `No se envió nada: ${r.motivo}.`
         );
-    };
 
+    const activo = Boolean(estado?.habilitado);
+    const destinatarios = estado?.destinatarios ?? [];
     const correo = armarCorreoStockBajo(alertasStock);
 
     return (
@@ -89,54 +77,41 @@ function AvisosCorreo({ alertasStock }) {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    role="switch"
-                    aria-checked={configuracion.activo}
-                    className={`alertas-correo-interruptor ${
-                        configuracion.activo ? "activo" : ""
-                    }`}
-                    onClick={cambiarActivo}
+                <span
+                    role="status"
+                    className={`alertas-correo-interruptor ${activo ? "activo" : ""}`}
                 >
                     <span />
-                    {configuracion.activo ? "Activos" : "Apagados"}
-                </button>
+                    {estado === null
+                        ? "Revisando..."
+                        : activo
+                            ? "Activos"
+                            : "Sin configurar"}
+                </span>
             </div>
 
             <div className="alertas-correo-destinos">
                 <small>Les llega a</small>
 
-                {configuracion.destinatarios.length === 0 ? (
+                {estado === null ? (
+                    <p className="alertas-correo-nota">Consultando la configuración...</p>
+                ) : destinatarios.length === 0 ? (
                     <p className="alertas-correo-nota">
-                        Todavía no agregaste ningún correo (｡•́︿•̀｡)
+                        Todavía no hay correos configurados en el servidor (｡•́︿•̀｡)
                     </p>
                 ) : (
                     <ul>
-                        {configuracion.destinatarios.map((c) => (
-                            <li key={c}>
-                                {c}
-                                <button
-                                    type="button"
-                                    onClick={() => quitarCorreo(c)}
-                                    aria-label={`Quitar ${c}`}
-                                >
-                                    ✕
-                                </button>
-                            </li>
+                        {destinatarios.map((c) => (
+                            <li key={c}>{c}</li>
                         ))}
                     </ul>
                 )}
 
-                <form onSubmit={agregarCorreo}>
-                    <input
-                        type="email"
-                        value={nuevoCorreo}
-                        onChange={(e) => setNuevoCorreo(e.target.value)}
-                        placeholder="nombre@correo.com"
-                        aria-label="Correo para recibir avisos"
-                    />
-                    <button type="submit">+ Agregar</button>
-                </form>
+                {estado?.remitente && (
+                    <p className="alertas-correo-nota">
+                        Se envían desde {estado.remitente}.
+                    </p>
+                )}
             </div>
 
             {mensaje && (
@@ -159,14 +134,31 @@ function AvisosCorreo({ alertasStock }) {
                 >
                     {verPrevia ? "Ocultar vista previa" : "✧ Ver cómo llega el correo"}
                 </button>
+
+                <button
+                    type="button"
+                    className="secundario"
+                    onClick={enviarPrueba}
+                    disabled={!activo || Boolean(enviando)}
+                >
+                    {enviando === "prueba" ? "Enviando..." : "✉ Enviar correo de prueba"}
+                </button>
+
+                <button
+                    type="button"
+                    className="secundario"
+                    onClick={reenviar}
+                    disabled={!activo || Boolean(enviando)}
+                >
+                    {enviando === "reenviar" ? "Enviando..." : "↻ Reenviar avisos pendientes"}
+                </button>
             </div>
 
             {verPrevia && (
                 <div className="alertas-correo-previa">
                     <div className="alertas-correo-previa-cabecera">
                         <span>
-                            <b>Para:</b>{" "}
-                            {configuracion.destinatarios.join(", ") || "—"}
+                            <b>Para:</b> {destinatarios.join(", ") || "—"}
                         </span>
                         <span>
                             <b>Asunto:</b> {correo.asunto}

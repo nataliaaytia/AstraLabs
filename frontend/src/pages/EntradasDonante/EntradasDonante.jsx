@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { inventarioApi } from "../../services/inventarioApi";
 import {
+    LIMITE_ENTRADAS,
     PERIODOS_RAPIDOS,
     formatearFecha,
-    obtenerDonantes,
-    obtenerEntradas,
     rangoPeriodo,
     resumenPorDonante,
     totalesPorArticulo,
@@ -11,24 +11,81 @@ import {
 import "../InventarioComun.css";
 import "./EntradasDonante.css";
 
+const ESPERA_MS = 150;
+
 function EntradasDonante({ navegar, volverA = "almacen" }) {
-    const donantes = obtenerDonantes();
     const inicial = rangoPeriodo("trimestre");
+
+    const [donantes, setDonantes] = useState([]);
+    const [entradasCargadas, setEntradasCargadas] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
 
     const [donanteId, setDonanteId] = useState("");
     const [desde, setDesde] = useState(inicial.desde);
     const [hasta, setHasta] = useState(inicial.hasta);
     const [periodo, setPeriodo] = useState("trimestre");
 
-    const rangoInvalido = desde && hasta && desde > hasta;
+    const rangoInvalido = Boolean(desde && hasta && desde > hasta);
 
-    const entradas = rangoInvalido
-        ? []
-        : obtenerEntradas({ donanteId, desde, hasta });
+    // Lista de donantes para el selector.
+    useEffect(() => {
+        let activo = true;
+
+        inventarioApi
+            .listarDonantes()
+            .then((lista) => {
+                if (activo) setDonantes(lista);
+            })
+            .catch((err) => {
+                if (activo) setError(err.message);
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    // Entradas del periodo (Administradora y Recepción) desde GET /api/entradas.
+    useEffect(() => {
+        if (rangoInvalido) return undefined;
+
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            setCargando(true);
+            setError("");
+
+            inventarioApi
+                .listarEntradasFiltradas({
+                    donante_id: donanteId,
+                    desde,
+                    hasta,
+                    limite: LIMITE_ENTRADAS,
+                })
+                .then((lista) => {
+                    if (activo) setEntradasCargadas(lista);
+                })
+                .catch((err) => {
+                    if (activo) setError(err.message);
+                })
+                .finally(() => {
+                    if (activo) setCargando(false);
+                });
+        }, ESPERA_MS);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [donanteId, desde, hasta, rangoInvalido]);
+
+    const entradas = rangoInvalido ? [] : entradasCargadas;
     const ranking = resumenPorDonante(entradas);
     const articulos = totalesPorArticulo(entradas);
     const maximo = Math.max(...ranking.map((r) => r.entradas), 1);
     const donanteElegido = donantes.find((d) => String(d.id) === donanteId);
+    const hayMas = entradas.length >= LIMITE_ENTRADAS;
 
     const elegirPeriodo = (valor) => {
         const rango = rangoPeriodo(valor);
@@ -146,6 +203,19 @@ function EntradasDonante({ navegar, volverA = "almacen" }) {
                     </div>
                 )}
 
+                {error && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ {error}
+                    </div>
+                )}
+
+                {hayMas && !error && (
+                    <div className="inv-mensaje" role="status">
+                        ✧ Mostrando las {LIMITE_ENTRADAS} entradas más recientes.
+                        Acota las fechas o elige un donante para ver el resto.
+                    </div>
+                )}
+
                 <div className="entradas-donante-resumen">
                     <div className="entradas-donante-resumen-card destacado">
                         <span>Entradas registradas</span>
@@ -174,7 +244,14 @@ function EntradasDonante({ navegar, volverA = "almacen" }) {
                     </div>
                 </div>
 
-                {entradas.length === 0 ? (
+                {cargando && entradas.length === 0 ? (
+                    <div className="inv-tarjeta">
+                        <div className="entradas-donante-vacio">
+                            <span>♡</span>
+                            <h3>Buscando entradas...</h3>
+                        </div>
+                    </div>
+                ) : entradas.length === 0 ? (
                     <div className="inv-tarjeta">
                         <div className="entradas-donante-vacio">
                             <span>♡</span>
@@ -193,6 +270,7 @@ function EntradasDonante({ navegar, volverA = "almacen" }) {
                                         <li key={r.donanteId}>
                                             <button
                                                 type="button"
+                                                disabled={typeof r.donanteId !== "number"}
                                                 onClick={() => setDonanteId(String(r.donanteId))}
                                                 className={
                                                     String(r.donanteId) === donanteId
