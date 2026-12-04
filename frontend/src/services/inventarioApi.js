@@ -1,6 +1,18 @@
 import { solicitar } from "./api";
 import { planificacionApi } from "./planificacionApi";
 
+// Arma "?a=1&b=2" omitiendo los valores vacíos.
+function consulta(filtros) {
+  const params = new URLSearchParams();
+  Object.entries(filtros).forEach(([clave, valor]) => {
+    if (valor !== undefined && valor !== null && valor !== "") {
+      params.set(clave, String(valor));
+    }
+  });
+  const texto = params.toString();
+  return texto ? `?${texto}` : "";
+}
+
 export const inventarioApi = {
   ...planificacionApi,
 
@@ -124,5 +136,49 @@ export const inventarioApi = {
       method: "POST",
       body: JSON.stringify(datos),
     });
+  },
+  // ---------- Sprint nuevo: bitácora, kardex, reportes y avisos ----------
+
+  // Bitácora de movimientos (solo Administradora).
+  // Filtros: desde, hasta, usuarioId, tipo, articuloId, q, limite, offset.
+  listarBitacora(filtros = {}) {
+    return solicitar(`/api/bitacora${consulta(filtros)}`);
+  },
+
+  // Kardex de un artículo (solo Administradora).
+  // Filtros: desde, hasta, tipo, orden (asc|desc), limite, offset.
+  obtenerKardex(articuloId, filtros = {}) {
+    return solicitar(`/api/articulos/${articuloId}/kardex${consulta(filtros)}`);
+  },
+
+  // Donaciones recibidas por mes (solo Administradora). Filtros: desde, hasta.
+  obtenerDonacionesPorMes(filtros = {}) {
+    return solicitar(`/api/reportes/donaciones/por-mes${consulta(filtros)}`);
+  },
+
+  // Rotación de inventario y mermas (solo Administradora).
+  // Filtros: desde, hasta, categoriaId, q, orden (rotacion|mermas|nombre).
+  obtenerRotacionMermas(filtros = {}) {
+    return solicitar(`/api/reportes/rotacion${consulta(filtros)}`);
+  },
+
+  // Entradas (donaciones) con filtros: desde, hasta, donante_id, q, limite (máx. 100).
+  // Disponible para Administradora y Recepción.
+  listarEntradasFiltradas(filtros = {}) {
+    return solicitar(`/api/entradas${consulta(filtros)}`);
+  },
+
+  // Avisos por correo de stock mínimo (solo Administradora).
+  // Los destinatarios y la clave de Brevo se configuran en el .env del backend.
+  obtenerEstadoNotificaciones() {
+    return solicitar("/api/notificaciones/estado");
+  },
+
+  enviarCorreoPrueba() {
+    return solicitar("/api/notificaciones/prueba", { method: "POST" });
+  },
+
+  reenviarAvisosStock() {
+    return solicitar("/api/notificaciones/reenviar", { method: "POST" });
   },
 };
