@@ -108,7 +108,7 @@ function App() {
             entradasDonante: esAdmin || esRecepcion,
             rotacionMermas: esAdmin,
             bitacora: esAdmin,
-            historialArticulo: puedeVerAlmacen,
+            historialArticulo: esAdmin,
             importarInventario: esAdmin,
         };
 
@@ -299,7 +299,7 @@ function App() {
                 );
 
             case "historialArticulo":
-                return puedeVerAlmacen ? (
+                return esAdmin ? (
                     <HistorialArticulo navegar={navegar} volverA="almacen" />
                 ) : (
                     <Home navegar={navegar} />
