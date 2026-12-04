@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { inventarioApi } from "../../services/inventarioApi";
 import {
     MOTIVOS_MERMA,
     NOMBRES_ROTACION,
     PERIODOS,
     categoriasDe,
-    obtenerRotacionMermas,
+    normalizarArticulo,
+    rangoPeriodo,
     resumenRotacion,
 } from "../../data/rotacionMermas";
 import "../InventarioComun.css";
@@ -32,7 +34,42 @@ function RotacionMermas({ navegar }) {
     const [categoria, setCategoria] = useState("");
     const [orden, setOrden] = useState("rotacion-desc");
 
-    const todas = obtenerRotacionMermas(periodo);
+    const [todas, setTodas] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
+
+    // GET /api/reportes/rotacion para el periodo elegido.
+    useEffect(() => {
+        let activo = true;
+
+        const temporizador = setTimeout(() => {
+            setCargando(true);
+            setError("");
+
+            inventarioApi
+                .obtenerRotacionMermas(rangoPeriodo(periodo))
+                .then((reporte) => {
+                    if (!activo) return;
+
+                    setTodas(reporte.articulos.map((a) => normalizarArticulo(a, periodo)));
+                })
+                .catch((err) => {
+                    if (!activo) return;
+
+                    setTodas([]);
+                    setError(err.message);
+                })
+                .finally(() => {
+                    if (activo) setCargando(false);
+                });
+        }, 0);
+
+        return () => {
+            activo = false;
+            clearTimeout(temporizador);
+        };
+    }, [periodo]);
+
     const categorias = categoriasDe(todas);
     const filas = ordenar(
         todas.filter((f) => !categoria || f.categoria === categoria),
@@ -86,6 +123,18 @@ function RotacionMermas({ navegar }) {
                         ))}
                     </select>
                 </div>
+
+                {error && (
+                    <div className="inv-mensaje error" role="alert">
+                        ✕ {error}
+                    </div>
+                )}
+
+                {cargando && (
+                    <div className="inv-mensaje" role="status">
+                        ◷ Calculando la rotación del inventario...
+                    </div>
+                )}
 
                 <div className="rotacion-resumen">
                     <div className="rotacion-resumen-card destacado">
@@ -252,6 +301,12 @@ function RotacionMermas({ navegar }) {
                             </tbody>
                         </table>
                     </div>
+
+                    {!cargando && filas.length === 0 && !error && (
+                        <p className="rotacion-ayuda">
+                            No hay artículos con movimiento o stock en este periodo.
+                        </p>
+                    )}
 
                     <p className="rotacion-ayuda">
                         ✧ La rotación indica cuántas veces se usó el stock promedio en el
