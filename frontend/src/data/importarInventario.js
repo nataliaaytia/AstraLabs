@@ -1,3 +1,4 @@
+// Registro local de las importaciones hechas desde este navegador (solo informativo).
 const CLAVE_IMPORTACIONES = "amandita_importaciones_v1";
 
 export const CATEGORIAS = ["Alimentos", "Medicinas", "Ropa", "Mobiliario/Otros"];
@@ -412,6 +413,9 @@ export function procesarFilas(filas) {
 
             if (perecedero && !vencimiento && vencimiento !== null) {
                 errores.push("Los artículos perecederos necesitan fecha de vencimiento.");
+            } else if (categoria === "Medicinas" && !vencimiento && vencimiento !== null) {
+                // El backend exige vencimiento y lote en las medicinas (RF-04).
+                errores.push("Las medicinas necesitan fecha de vencimiento.");
             }
 
             const clave = `${normalizar(nombre)}|${normalizar(categoria ?? categoriaTexto)}|${normalizar(lote)}`;
@@ -448,16 +452,15 @@ export function cargarImportaciones() {
     }
 }
 
-export function registrarImportacion({ archivo, filas, usuario }) {
-    const validas = filas.filter((f) => f.valida);
+export function registrarImportacion({ archivo, usuario, articulos, omitidas, unidades }) {
     const registro = {
         id: Date.now(),
         archivo,
         fecha: new Date().toISOString(),
         usuario: usuario ?? "—",
-        articulos: validas.length,
-        omitidas: filas.length - validas.length,
-        unidades: validas.reduce((acc, f) => acc + Number(f.cantidad), 0),
+        articulos,
+        omitidas,
+        unidades,
     };
     const historial = [registro, ...cargarImportaciones()].slice(0, 10);
 
