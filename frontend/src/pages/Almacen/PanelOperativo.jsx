@@ -11,12 +11,6 @@ function PanelOperativo({ navegar }) {
             pagina: "stock",
         },
         {
-            titulo: "Historial de un artículo",
-            descripcion: "Revisa todo lo que entró, salió o se perdió de un artículo.",
-            icono: "◷",
-            pagina: "historialArticulo",
-        },
-        {
             titulo: "Registrar salida",
             descripcion: "Registra el consumo y destino de los artículos.",
             icono: "꩜",
