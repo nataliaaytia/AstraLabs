@@ -1,58 +1,27 @@
-import { obtenerMovimientos } from "./bitacora";
+// El historial (kardex) lo calcula el backend: GET /api/articulos/:id/kardex.
+// Aquí solo quedan utilidades para mostrarlo.
 
-const SUMAN = ["entrada", "ajuste"];
+const SUMAN = ["entrada"];
 
 export function signoMovimiento(tipo) {
     return SUMAN.includes(tipo) ? 1 : -1;
 }
 
-export function obtenerArticulosConMovimientos() {
-    const articulos = new Map();
-
-    obtenerMovimientos().forEach((m) => {
-        if (!articulos.has(m.articulo_id)) {
-            articulos.set(m.articulo_id, {
-                id: m.articulo_id,
-                nombre: m.articulo,
-                unidad: m.unidad_medida,
-            });
-        }
-    });
-
-    return [...articulos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
-}
-
-export function obtenerHistorial(articuloId) {
-    const movimientos = obtenerMovimientos()
-        .filter((m) => String(m.articulo_id) === String(articuloId))
-        .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`) || a.id - b.id);
-
-    let acumulado = 0;
-    let minimo = 0;
-
-    movimientos.forEach((m) => {
-        acumulado += signoMovimiento(m.tipo) * m.cantidad;
-        minimo = Math.min(minimo, acumulado);
-    });
-
-    const stockInicial = -minimo + 5 + (Number(articuloId) % 4) * 3;
-    let saldo = stockInicial;
-
-    const conSaldo = movimientos.map((m) => {
-        saldo += signoMovimiento(m.tipo) * m.cantidad;
-        return { ...m, saldo };
-    });
-
+// Cada línea del kardex trae "entrada" o "salida" en lugar de "cantidad".
+export function normalizarLineaKardex(m, unidad) {
     return {
-        stockInicial,
-        stockActual: saldo,
-        movimientos: conSaldo.reverse(),
+        ...m,
+        cantidad: m.tipo === "entrada" ? m.entrada : m.salida,
+        unidad_medida: unidad,
+        registrado_por: m.usuario,
     };
 }
 
-export function totalesHistorial(movimientos) {
-    return movimientos.reduce(
-        (acc, m) => ({ ...acc, [m.tipo]: (acc[m.tipo] ?? 0) + m.cantidad }),
-        {}
-    );
+export function totalesHistorial(totales = {}) {
+    return {
+        entrada: totales.entradas ?? 0,
+        salida: totales.salidas ?? 0,
+        excedente: totales.excedentes ?? 0,
+        merma: totales.mermas ?? 0,
+    };
 }
